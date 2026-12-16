@@ -63,7 +63,7 @@ function certHTML(rows,C,base){
   const CMt=t=>(C.modules||[]).find(m=>m.title===t),docOf=(r,t)=>{const m=r.mods[t],h=m&&m.hist&&m.hist[m.hist.length-1];return (h&&h.ref)||(r.refs||{})[t]||refTxt((CMt(t)||{}).ref)};
   const decl=C.declaracion||'';
   const page=r=>{
-    const M=C.modules.filter(m=>forArea(m,r.area,C)&&!m.block);
+    const M=C.modules.filter(m=>forArea(m,r.area,C)&&!m.block&&(!r.soloPuesto||!!(m.area||m.areas)));
     const tr=M.map(m=>{const q=(m.questions||[]).length,x=r.mods[m.title];
       if(!q)return `<tr><td>${esc(m.title)}${(()=>{const d=esc((r.refs||{})[m.title]||refTxt(m.ref))||'—';return ` <span class="d">${d&&d!=="—"?`(${d})`:"&nbsp;"}</span>`})()}</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td>${m.kind==='info'?`<span class="no lr" style="background:#FFF4E0;color:#6b3f00">${esc(m.info||'Pendiente')}</span>`:m.kind==='doc'?'<span class="ok lr">He leído y entendido el documento</span>':'<span class="ok">Completado</span>'}</td></tr>`;
       if(!x)return `<tr><td>${esc(m.title)}${(()=>{const d=esc(refTxt(m.ref));return ` <span class="d">${d&&d!=="—"?`(${d})`:"&nbsp;"}</span>`})()}</td><td class="c">—</td><td class="c">0</td><td class="c">—</td><td><span class="no">Pendiente</span></td></tr>`;
@@ -71,12 +71,12 @@ function certHTML(rows,C,base){
     const T=Object.values(r.mods),ap=T.filter(m=>m.passed).length;
     return `<section class="page${M.length>11?' cmp':''}${M.length>14?' cmp2':''}">
     <table class="hd"><tr><td class="hl" rowspan="4"><img src="${base}img/logo.png" alt="Froozz"></td><td class="ht" rowspan="4">Registro de formación de bienvenida</td><td class="hc">Código: ${esc((C.registro||{}).codigo||'')}</td></tr><tr><td class="hc">Revisión: ${esc((C.registro||{}).rev||'')}</td></tr><tr><td class="hc">Fecha rev: ${esc((C.registro||{}).fecha||'')}</td></tr><tr><td class="hc">Página 1 de 1</td></tr></table>
-    <div class="grid"><div><span>Nombre y apellidos${r.dni?' · DNI':''}</span><b>${esc(r.name)}${r.dni?' · '+esc(r.dni):''}</b></div><div><span>Área / puesto</span><b>${esc(r.area||'')}</b></div>
+    <div class="grid"><div><span>Nombre y apellidos${r.dni?' · DNI':''}</span><b>${esc(r.name)}${r.dni?' · '+esc(r.dni):''}</b></div><div><span>Área / puesto</span><b>${esc(r.area||'')}</b>${r.soloPuesto?`<br><small>Cambio de puesto (antes: ${esc((r.cambio||{}).area||'')}${(r.cambio||{}).firmado?', formación común firmada el '+esc(day(r.cambio.firmado)):''})</small>`:''}</div>
     <div><span>Inicio de la formación</span><b>${esc(fmt(r.started))}</b></div><div><span>Fin y firma</span><b>${esc(fmt(r.firmado))||'Sin firmar'}</b></div>
     <div><span>Resultado</span><b class="${r.status==='Aprobado'?'okt':'not'}">${esc(r.status)}</b></div><div><span>Tests aprobados</span><b>${ap} de ${T.length} · nota global ${esc(r.pct)} %</b></div></div>
     <table><thead><tr><th style="width:46%">Formación</th><th class="c">Nota final</th><th class="c">Intentos</th><th class="c">Nota por intento</th><th>Resultado</th></tr></thead><tbody>${tr}</tbody></table>
     <p class="note">Cada test se aprueba con un ${passPct()} % y se puede repetir las veces necesarias. Si se necesitan más de ${MAXT} intentos, esa formación se repite al cabo de 1 mes.</p>
-    <div class="decl">${esc(decl)}</div>
+    <div class="decl">${esc(r.soloPuesto&&C.declaracionCambio||decl)}</div>
     <div class="sigs"><div><div class="sb">${r.firma?`<img src="${esc(r.firma)}" alt="Firma">`:''}</div><span>Firma de la persona formada<br><small>${esc(r.name)} · ${esc(fmt(r.firmado))}</small></span></div>
     <div><div class="sb val"><p><span class="vk">Validado por</span><b>${esc(C.validaNombre||'')}</b><br>${esc(C.validaCargo||'')}</p></div><span>Responsable de la formación<br><small>Fecha: ${esc(day(r.firmado))||'—'}</small></span></div></div>
     <footer>Registro generado el ${esc(fmt(Date.now()))} desde el panel de formación</footer></section>`};

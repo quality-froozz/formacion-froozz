@@ -21,9 +21,9 @@ const {esc,fmt,MAXT,passPct,totals,refTxt,certHTML,repetir,plusMonth,day,forArea
 let tt=0;
 const ls={get(k){try{return JSON.parse(localStorage.getItem('fx-'+k))}catch(_){return null}},set(k,v){try{localStorage.setItem('fx-'+k,JSON.stringify(v))}catch(_){}}};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-const S={pstep:0,pread:{},view:'welcome',name:ls.get('name')||'',dni:ls.get('dni')||'',area:ls.get('area')||'',step:0,watched:{},answers:{},rec:ls.get('rec'),last:null,saved:''};
+const S={pstep:0,pread:{},view:'welcome',name:ls.get('name')||'',dni:ls.get('dni')||'',area:(C.areas||[]).includes(ls.get('area'))?ls.get('area'):'',step:0,watched:{},answers:{},rec:ls.get('rec'),last:null,saved:''};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
-const forMe=x=>forArea(x,S.area,C)&&!x.block, mods=()=>C.modules.filter(forMe), prlAll=()=>S.area?C.modules.filter(x=>x.block==='prl'&&forArea(x,S.area,C)):[], prlMods=()=>prlAll().filter(x=>x.kind==='doc');
+const forMe=x=>forArea(x,S.area,C)&&!x.block, mods=()=>C.modules.filter(x=>forMe(x)&&(!S.rec||!S.rec.soloPuesto||!!(x.area||x.areas))), prlAll=()=>S.area?C.modules.filter(x=>x.block==='prl'&&forArea(x,S.area,C)):[], prlMods=()=>prlAll().filter(x=>x.kind==='doc');
 const QS=m=>(m?.questions||[]).filter(q=>q&&q.q&&q.opts?.length>1), testMods=()=>mods().filter(m=>QS(m).length);
 const closed=r=>!!(r&&r.passed);
 const rail=cur=>{const n=mods().length;let h='';for(let i=0;i<n;i++){const r=S.rec?.mods?.[mods()[i].title];h+=`<li class="${i===cur?'cur':closed(r)||(i<cur&&!QS(mods()[i]).length)?'done':''}"></li>`}return `<ol class="rail" aria-label="Paso ${cur+1} de ${n}">${h}</ol>`};
@@ -37,12 +37,12 @@ welcome(){
   <label>¿En qué área vas a trabajar?</label><div class="row" style="margin-top:4px">${C.areas.map(a=>`<button data-area="${esc(a)}" class="${S.area===a?'pri':''}" aria-pressed="${S.area===a}">${esc(a)}</button>`).join('')}</div>${S.area?'':'<p class="mut small">Elige tu área para ver tu formación completa.</p>'}${C.areaTodas?`<p class="mut small">Elige «${esc(C.areaTodas)}» si no trabajas en un puesto de línea (coordinación, calidad, oficina…): verás las instrucciones de todos los puestos.</p>`:''}
   ${S.area&&P.length?'<h3 style="margin-top:20px">1. Formación</h3>':''}<ol class="steps">${mods().map((x,i)=>{const n=QS(x).length;return `<li><b>${i+1}</b><span>${esc(x.title)} <span class="mut small">· ${x.kind==='info'?'información':x.kind==='doc'?'lectura':'vídeo'}${n?` + test de ${n} preguntas`:''}${x.area?' · '+esc(x.area):''}</span></span></li>`}).join('')}</ol>
   ${H.length?'':`<p class="mut small">Cada test se aprueba con un ${passPct()}% y puedes repetirlo las veces que necesites.</p>`}
-  ${m?`<p>${going?'Tienes la formación a medias':'Ya completaste la formación'} · <span class="mut small">${esc(fmt(m.at))}</span></p>`:''}
+  ${m&&m.soloPuesto?`<p class="mut small">Formación de tu nuevo puesto (antes: ${esc(m.cambio&&m.cambio.area||'')}): solo lo específico de tu puesto.</p>`:''}${m?`<p>${going?'Tienes la formación a medias':'Ya completaste la formación'} · <span class="mut small">${esc(fmt(m.at))}</span></p>`:''}
   ${m&&m.done?'':`<label for="nm">Tu nombre y apellidos</label><input type="text" id="nm" autocomplete="name" value="${esc(S.name)}" placeholder="Ej.: Lucía Martín Ruiz">`}
-  <div class="row">${m&&m.done?'<button class="pri" data-act="seeres">Ver mi resultado</button>':`<button class="pri" data-act="start">${going?'Continuar la formación':'Empezar la formación'}</button>${going?'<button data-act="restart">Empezar de nuevo</button>':''}`}</div>
+  <div class="row">${m&&m.done?'<button class="pri" data-act="seeres">Ver mi resultado</button><button data-act="cambio">He cambiado de puesto</button>':`<button class="pri" data-act="start">${going?'Continuar la formación':'Empezar la formación'}</button>${going?'<button data-act="restart">Empezar de nuevo</button>':''}`}</div>
   ${S.area&&P.length?`<div class="prlbox"><h3>2. Documentación de PRL <span class="mut small">· aparte de la formación</span></h3>
   ${!PD.length?`<p>${esc((P[0]||{}).desc||'')}</p>`:pf?`<p>✅ Firmaste tu documentación de PRL el ${esc(fmt(m.prl.firmado))}.</p>`:`<p class="mut">Lee y firma tus registros de Prevención de Riesgos Laborales. Puedes hacerlo antes o después de la formación.</p><ul>${PD.map(x=>`<li>${esc(x.title.replace(/^PRL: (.)/,(_,c)=>c.toUpperCase()))}</li>`).join('')}</ul>
-  <label for="dn">Tu DNI o NIE</label><input type="text" id="dn" autocomplete="off" value="${esc(S.dni)}" placeholder="Ej.: 12345678Z" style="text-transform:uppercase">
+  <label for="dn">Tu DNI o NIE</label><input type="text" id="dn" autocomplete="off" value="${esc(S.dni||S.rec?.dni||'')}" placeholder="Ej.: 12345678Z" style="text-transform:uppercase">
   <div class="row"><button class="pri" data-act="prlstart">Leer y firmar la PRL</button></div>`}</div>`:''}`;
 },
 video(){
@@ -70,11 +70,18 @@ mres(){
   <div class="row">${S.saved.startsWith('No se')?'<button data-act="resave">Reintentar guardar</button>':''}${!r.passed?`<button data-act="rewatch">Volver a ${x.kind==='doc'?'leer el documento':'ver el vídeo'}</button><span class="sp"></span><button class="pri" data-act="retry">Repetir el test</button>`:`<span class="sp"></span><button class="pri" data-act="after">${last?'Ir a la firma':'Siguiente paso'}</button>`}</div>`;
 },
 sign(){
-  const d=C.declaracion||'Declaro que he realizado la formación de bienvenida de Froozz, que he visto todos sus contenidos y que he entendido las normas que se explican.';
+  const d=(S.rec.soloPuesto&&C.declaracionCambio)||C.declaracion||'Declaro que he realizado la formación de bienvenida de Froozz, que he visto todos sus contenidos y que he entendido las normas que se explican.';
   return `${rail(mods().length)}<p class="kick">Último paso · Firma</p><h2>Firma tu formación</h2>
   <p>${esc(d)}</p><p class="mut small">${esc(S.rec.name)}${S.rec.area?' · '+esc(S.rec.area):''} · ${esc(new Date().toLocaleDateString('es-ES'))}</p>
   <label>Firma aquí con el dedo o con el ratón</label><div class="sigbox"><canvas id="sig" aria-label="Recuadro para firmar"></canvas><span class="sigline"></span></div>
   <div class="row"><button data-act="sigclear">Borrar firma</button><span class="sp"></span><button class="pri" data-act="sign">Firmar y terminar</button></div>`;
+},
+cambio(){
+  const old=S.rec;
+  return `<h2>He cambiado de puesto</h2><p>Hasta ahora: <strong>${esc(old.area||'')}</strong>${old.firmado?` · formación firmada el ${esc(fmt(old.firmado))}`:''}. Esa formación queda guardada.</p>
+  <p class="mut">Ahora solo harás lo específico de tu nuevo puesto (su descripción del puesto y su IT) y lo firmarás. Lo común, como higiene o alérgenos, ya lo tienes hecho.</p>
+  <label>¿Cuál es tu nuevo puesto?</label><div class="row" style="margin-top:4px">${C.areas.filter(a=>a!==old.area).map(a=>`<button data-newarea="${esc(a)}" class="${S.newArea===a?'pri':''}" aria-pressed="${S.newArea===a}">${esc(a)}</button>`).join('')}</div>
+  <div class="row"><button data-act="home">Cancelar</button><span class="sp"></span><button class="pri" data-act="cambioOk" ${S.newArea?'':'disabled'}>Empezar la formación del nuevo puesto</button></div>`;
 },
 pdoc(){
   const D=prlMods(),x=D[S.pstep],ok=!!S.pread[S.pstep],last=S.pstep===D.length-1,src=esc(x.file||'');
@@ -121,7 +128,7 @@ const go=v=>{S.view=v;render();window.scrollTo({top:0,behavior:'smooth'})};
 
 function myCert(){
   const r=S.rec,t=totals(r.mods),w=window.open('','_blank');if(!w)return toast('Permite las ventanas emergentes para ver tu certificado');
-  const row={name:r.name,dni:r.dni,area:r.area,mods:r.mods,started:r.started,firmado:r.firmado,firma:r.firma,refs:r.refs||{},pct:t.pct,status:r.passed?'Aprobado':'No aprobado'};
+  const row={soloPuesto:!!r.soloPuesto,cambio:r.cambio,name:r.name,dni:r.dni,area:r.area,mods:r.mods,started:r.started,firmado:r.firmado,firma:r.firma,refs:r.refs||{},pct:t.pct,status:r.passed?'Aprobado':'No aprobado'};
   w.document.write(certHTML([row],C,location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')));w.document.close();
 }
 function newRec(){return {id:uuid(),token:uuid(),name:S.name,dni:S.dni,area:S.area,started:Date.now(),at:Date.now(),done:false,passed:false,mods:{}}}
@@ -144,7 +151,7 @@ async function save(){
   try{
     if(!window.SUPABASE_KEY||SUPABASE_KEY.startsWith('PEGAR'))throw new Error('sin clave');
     const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/guardar_resultado',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},
-      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started,firma:r.firma||null,firmado:r.firmado||null,refs:r.refs||null,dni:r.dni||null,prl:r.prl||null}})});
+      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started,firma:r.firma||null,firmado:r.firmado||null,refs:r.refs||null,dni:r.dni||null,prl:r.prl||null,soloPuesto:!!r.soloPuesto,cambio:r.cambio||null}})});
     if(!res.ok)throw new Error(res.status);
     S.saved='Tu nota se ha guardado y tu responsable ya puede verla.';
   }catch(e){S.saved='No se pudo guardar tu nota. Comprueba tu conexión y pulsa «Reintentar guardar».'}
@@ -168,6 +175,9 @@ app.addEventListener('click',e=>{
   if(a==='resave'){S.saved='Guardando…';render();save()}
   if(a==='home')go('welcome');
   if(a==='seeres'){S.saved='';go('result')}
+  if(a==='cambio'){S.newArea='';go('cambio')}
+  if(b.dataset.newarea!==undefined){S.newArea=b.dataset.newarea;return render()}
+  if(a==='cambioOk'){const old=S.rec;S.area=S.newArea;ls.set('area',S.area);S.rec=newRec();S.rec.name=old.name;S.rec.dni=old.dni;S.rec.area=S.area;S.rec.soloPuesto=true;S.rec.cambio={area:old.area,id:old.id,firmado:old.firmado||null};S.answers={};S.watched={};S.step=0;ls.set('rec',S.rec);return go('video')}
   if(a==='mycert')myCert();
   if(a==='prlstart'){const n=($('#nm')?.value||S.rec?.name||'').trim();if(!S.area)return toast('Elige el área en la que vas a trabajar');if(n.length<3){$('#nm')?.focus();return toast('Escribe tu nombre y apellidos')}
     const dn=($('#dn').value||'').toUpperCase().replace(/[\s.-]/g,'');if(!/^([0-9]{8}|[XYZ][0-9]{7})[A-Z]$/.test(dn)){$('#dn').focus();return toast('Escribe tu DNI o NIE completo, con la letra')}

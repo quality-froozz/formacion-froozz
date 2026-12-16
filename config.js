@@ -19,6 +19,7 @@ window.CURSO = {
   "Al terminar, deberás firmar con el dedo para confirmar que has realizado la formación. Tus resultados y tu firma llegarán directamente a tu responsable."
  ],
  "declaracion": "Declaro que he realizado la formación de bienvenida de FROOZZ GROUP, S.L., que he visto todos sus contenidos y que he entendido las normas que se explican.",
+ "declaracionCambio": "Declaro que he realizado la formación específica de mi nuevo puesto de trabajo en FROOZZ GROUP, S.L., que he visto todos sus contenidos y que he entendido las normas que se explican.",
  "validaNombre": "Celia Peris Cases",
  "validaCargo": "Responsable de Calidad",
  "registro": {

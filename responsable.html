@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del responsable · Formación Froozz</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><div><img class="logo" src="img/logo.png" alt="Froozz"><h1>Panel del responsable</h1><p>Formación de bienvenida</p></div><button id="out" hidden>Cerrar sesión</button></div></header>
+<main class="wrap" style="max-width:1100px"><div class="card" id="app"><p class="mut">Cargando…</p></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const {esc,fmt,MAXT,passPct,totals,analysis,workbook}=FX, $=s=>document.querySelector(s), app=$('#app');
+let tt=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+const S={user:null,rows:[],tab:'results',q:'',open:null,del:null,loading:false,err:''};
+const sb=window.supabase&&window.SUPABASE_KEY&&!SUPABASE_KEY.startsWith('PEGAR')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const row=r=>({id:r.id,name:r.nombre,area:r.area,status:r.estado,pct:r.nota,score:r.aciertos,total:r.preguntas,passed:r.aprobado,done:r.terminado,mods:(r.datos||{}).mods||{},started:r.empezado,at:r.actualizado});
+const pill=s=>`<span class="pill ${s==='Aprobado'?'ok':s==='En curso'?'':'no'}" ${s==='En curso'?'style="background:var(--soft)"':''}>${esc(s)}</span>`;
+const bar=(v,c)=>`<div style="height:10px;border-radius:9px;background:var(--line);min-width:80px"><div style="height:100%;width:${v}%;border-radius:9px;background:${c}"></div></div>`;
+
+function login(){return `<h2>Entrar</h2><p class="mut">Solo para la responsable de la formación.</p>
+  <form id="lf"><label for="em">Correo</label><input type="text" id="em" autocomplete="username" value="${esc(window.RESPONSABLE||'')}"><label for="pw">Contraseña</label><input type="password" id="pw" autocomplete="current-password" style="width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft)">
+  <div class="row"><button class="pri" type="submit">Entrar</button><span class="mut small">${esc(S.err)}</span></div></form>`}
+function results(){
+  const R=S.rows,n=R.length,ok=R.filter(r=>r.status==='Aprobado').length,going=R.filter(r=>r.status==='En curso').length,avg=n?Math.round(R.reduce((a,r)=>a+(+r.pct||0),0)/n):0;
+  const f=S.q.trim().toLowerCase(),rows=R.filter(r=>!f||(String(r.name||'')+' '+String(r.area||'')).toLowerCase().includes(f));
+  return `<div class="stats"><div class="stat"><b>${n}</b><span>personas</span></div><div class="stat"><b>${ok}</b><span>han aprobado todo</span></div><div class="stat"><b>${going}</b><span>en curso</span></div><div class="stat"><b>${avg}%</b><span>nota media</span></div></div>
+  <div class="row" style="margin:0 0 12px"><input type="text" id="sq" placeholder="Buscar por nombre o área" value="${esc(S.q)}" style="flex:1 1 200px"><button data-act="reload">Actualizar</button><button class="pri" data-act="xlsx" ${n?'':'disabled'}>Descargar Excel</button></div>
+  ${n?`<table class="stack"><thead><tr><th>Nombre</th><th>Área</th><th class="n">Nota</th><th class="n">Tests aprobados</th><th>Resultado</th><th>Última actividad</th><th></th></tr></thead><tbody>${rows.map(r=>{const t=totals(r.mods),M=Object.entries(r.mods);return `<tr><td>${esc(r.name)}</td><td>${esc(r.area||'')}</td><td class="n">${esc(r.pct)}%</td><td class="n">${t.passedTests}/${M.length}</td><td>${pill(r.status)}</td><td class="small">${esc(fmt(r.at))}</td><td style="white-space:nowrap"><button data-open="${esc(r.id)}">${S.open===r.id?'Ocultar':'Ver'}</button> <button data-del="${esc(r.id)}">${S.del===r.id?'Confirmar':'Borrar'}</button></td></tr>
+  ${S.open===r.id?`<tr><td colspan="7" style="background:var(--soft)">${M.map(([k,m])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><strong>${esc(k)}</strong> · ${m.pct}% · ${m.tries} ${m.tries===1?'intento':'intentos'} · <span class="pill ${m.passed?'ok':'no'}">${m.passed?'Aprobado':'No aprobado'}</span>${(m.answers||[]).filter(a=>!a.ok).map(a=>`<div class="small mut">✗ ${esc(a.q)} — respondió «${esc(a.given)}»</div>`).join('')}</div>`).join('')||'<span class="mut">Sin tests todavía</span>'}</td></tr>`:''}`}).join('')}</tbody></table>`
+  :`<p class="mut">Todavía nadie ha empezado la formación. Cuando alguien haga un test aparecerá aquí (pulsa «Actualizar»).</p>`}`;
+}
+function stats(){
+  const {qs,ts}=analysis(S.rows);
+  if(!ts.length)return `<p class="mut">Aún no hay respuestas. Cuando la gente haga los tests, aquí verás qué temas y qué preguntas fallan más.</p>`;
+  return `<p class="mut small">Se cuenta el primer intento de cada persona en cada test, que es lo que mejor refleja si el vídeo se ha entendido.</p>
+  <div class="sec"><h3>Temas más difíciles</h3></div>
+  <table class="stack"><thead><tr><th>Test</th><th class="n">Personas</th><th class="n">Nota media (1.er intento)</th><th></th><th class="n">Aprueban a la primera</th><th class="n">Intentos medios</th></tr></thead><tbody>${ts.map(t=>`<tr><td>${esc(t.title)}</td><td class="n">${t.n}</td><td class="n">${t.avg}%</td><td>${bar(t.avg,t.avg>=passPct()?'var(--ok)':'var(--acc)')}</td><td class="n">${t.firstRate}%</td><td class="n">${t.avgTries}</td></tr>`).join('')}</tbody></table>
+  <div class="sec"><h3>Preguntas que más se fallan</h3></div>
+  <table class="stack"><thead><tr><th>Pregunta</th><th>Test</th><th class="n">% fallos</th><th></th><th>Respuesta errónea más elegida</th></tr></thead><tbody>${qs.slice(0,15).map(x=>`<tr><td>${esc(x.q)}<br><span class="ok-t small">Correcta: ${esc(x.correct)}</span></td><td class="small">${esc(x.mod)}</td><td class="n">${x.rate}% <span class="mut small">(${x.wrong}/${x.n})</span></td><td>${bar(x.rate,'var(--acc)')}</td><td class="small">${esc(x.top)}</td></tr>`).join('')}</tbody></table>
+  <div class="row"><span class="sp"></span><button data-act="xlsx">Descargar Excel con todo</button></div>`;
+}
+function render(){
+  $('#out').hidden=!S.user;
+  if(!sb){app.innerHTML=`<h2>Falta configurar</h2><p class="mut">Hay que pegar la clave pública de Supabase en <code>config.js</code>.</p>`;return}
+  if(!S.user){app.innerHTML=login();return}
+  app.innerHTML=`<div class="tabs">${[['results','Resultados'],['stats','Análisis']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('')}</div>${S.loading?'<p class="mut">Cargando resultados…</p>':S.tab==='results'?results():stats()}`;
+}
+async function load(){
+  S.loading=true;render();
+  const {data,error}=await sb.from('resultados').select('*').order('actualizado',{ascending:false});
+  S.loading=false;if(error){toast('No se pudieron cargar los resultados');S.rows=[]}else S.rows=data.map(row);render();
+}
+function excel(){
+  const R=S.rows,day=ts=>ts?new Date(ts).toLocaleDateString('es-ES'):'';
+  const people=[['Nombre','Área','Estado','Nota global %','Aciertos','Preguntas','Tests aprobados','Tests hechos','Empezó','Última actividad']].concat(R.map(r=>{const t=totals(r.mods);return [r.name||'',r.area||'',r.status||'',+r.pct||0,+r.score||0,+r.total||0,t.passedTests,Object.keys(r.mods).length,day(r.started),fmt(r.at)]}));
+  const tests=[['Nombre','Área','Test','Nota %','Aciertos','Preguntas','Intentos','Resultado','Fecha']];
+  const ans=[['Nombre','Área','Test','Intento','Pregunta','Respuesta dada','Respuesta correcta','¿Acierto?']];
+  R.forEach(r=>Object.entries(r.mods).forEach(([mt,m])=>{
+    tests.push([r.name||'',r.area||'',mt,m.pct,m.score,m.total,m.tries,m.passed?'Aprobado':'No aprobado',fmt(m.at)]);
+    if(m.first&&m.tries>1)m.first.forEach(a=>ans.push([r.name||'',r.area||'',mt,'Primero',a.q,a.given,a.correct,a.ok?'Sí':'No']));
+    (m.answers||[]).forEach(a=>ans.push([r.name||'',r.area||'',mt,m.tries>1?'Último':'Primero',a.q,a.given,a.correct,a.ok?'Sí':'No']));
+  }));
+  const {qs,ts}=analysis(R);
+  const qrows=[['Pregunta','Test','Respuestas','Fallos','% fallos','Respuesta correcta','Respuesta errónea más elegida']].concat(qs.map(x=>[x.q,x.mod,x.n,x.wrong,x.rate,x.correct,x.top]));
+  const trows=[['Test','Personas','Nota media 1.er intento %','Aprueban a la primera %','Aprobados al final','Intentos medios']].concat(ts.map(t=>[t.title,t.n,t.avg,t.firstRate,t.passed,+t.avgTries]));
+  const blob=workbook([{name:'Personas',rows:people,widths:[28,14,13,13,10,10,15,12,12,20]},{name:'Tests',rows:tests,widths:[28,14,40,9,9,10,9,13,20]},{name:'Respuestas',rows:ans,widths:[28,14,34,9,60,40,40,10]},{name:'Preguntas más falladas',rows:qrows,widths:[60,34,11,9,9,40,40]},{name:'Temas',rows:trows,widths:[40,10,22,22,16,14]}]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Formacion_Froozz_resultados_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+app.addEventListener('submit',async e=>{e.preventDefault();S.err='';const {data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+  if(error){S.err='Correo o contraseña incorrectos';return render()}S.user=data.user;load()});
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+  if(b.dataset.tab){S.tab=b.dataset.tab;return render()}
+  if(b.dataset.open){S.open=S.open===b.dataset.open?null:b.dataset.open;return render()}
+  if(b.dataset.del){if(S.del!==b.dataset.del){S.del=b.dataset.del;return render()}const id=S.del;S.del=null;const {error}=await sb.from('resultados').delete().eq('id',id);if(error)toast('No se pudo borrar');else{toast('Resultado borrado');load()}return}
+  if(a==='reload')load();
+  if(a==='xlsx'){try{excel();toast('Descargando el Excel…')}catch(_){toast('No se pudo crear el Excel')}}
+});
+app.addEventListener('input',e=>{if(e.target.id==='sq'){S.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#sq');n.focus();n.setSelectionRange(p,p)}});
+$('#out').addEventListener('click',async()=>{await sb.auth.signOut();S.user=null;S.rows=[];render()});
+(async()=>{if(sb){const {data}=await sb.auth.getSession();S.user=data.session?.user||null;if(S.user)return load()}render()})();
+}
+</script>
+</body>
+</html>

@@ -13,12 +13,19 @@ window.CURSO = {
  ],
  "comoFunciona": [
   "Sigue los pasos en orden. Encontrarás vídeos cortos y lecturas. Después de la mayoría de los contenidos tendrás que realizar un pequeño test.",
-  "Cada test se aprueba con un mínimo del 70 % y dispones de 3 intentos. Si no lo consigues, podrás volver a visualizar el vídeo antes de intentarlo de nuevo.",
+  "Cada test se aprueba con un mínimo del 70 % y puedes repetirlo las veces que necesites. Antes de cada intento puedes volver a visualizar el vídeo. Si necesitas más de 3 intentos, dentro de 1 mes se te pedirá que repitas esa formación.",
   "Puedes parar cuando quieras. Tu progreso se guarda en este móvil u ordenador. Para retomarlo otro día, debes acceder desde el mismo dispositivo y el mismo navegador, sin utilizar el modo incógnito.",
   "Si accedes desde otro dispositivo, tendrás que empezar la formación de nuevo.",
   "Al terminar, deberás firmar con el dedo para confirmar que has realizado la formación. Tus resultados y tu firma llegarán directamente a tu responsable."
  ],
  "declaracion": "Declaro que he realizado la formación de bienvenida de FROOZZ GROUP, S.L., que he visto todos sus contenidos y que he entendido las normas que se explican.",
+ "validaNombre": "Celia Peris Cases",
+ "validaCargo": "Responsable de Calidad",
+ "registro": {
+  "codigo": "R-2_FOR",
+  "rev": "4",
+  "fecha": "16/12/2026"
+ },
  "pass": 70,
  "maxTries": 3,
  "areas": [
@@ -42,6 +49,11 @@ window.CURSO = {
    "title": "Política corporativa",
    "desc": "Lee con atención nuestra política de calidad, seguridad alimentaria, legalidad, autenticidad y sostenibilidad.",
    "file": "docs/politica-corporativa.pdf",
+   "ref": {
+    "codigo": "PL-1_GOB",
+    "rev": "3",
+    "fecha": "23/09/2025"
+   },
    "area": "",
    "questions": []
   },
@@ -50,6 +62,11 @@ window.CURSO = {
    "title": "Cultura de calidad y seguridad alimentaria",
    "desc": "La seguridad alimentaria empieza contigo: qué esperamos de cada persona.",
    "file": "videos/cultura.mp4",
+   "ref": {
+    "codigo": "IT-09_CSA",
+    "rev": "2",
+    "fecha": "13/11/2025"
+   },
    "area": "",
    "questions": [
     {
@@ -109,6 +126,11 @@ window.CURSO = {
    "title": "Normas de higiene",
    "desc": "Higiene personal, lavado de manos, guantes, heridas, residuos, plagas y prohibiciones.",
    "file": "videos/higiene.mp4",
+   "ref": {
+    "codigo": "PR-1_HIG",
+    "rev": "4",
+    "fecha": "13/11/2025"
+   },
    "area": "",
    "questions": [
     {
@@ -218,6 +240,11 @@ window.CURSO = {
    "title": "Uniformidad y vestuarios",
    "desc": "Cómo vestir el uniforme, cuándo recoger y desechar la ropa y cómo usar el vestuario y las taquillas.",
    "file": "videos/uniformidad.mp4",
+   "ref": {
+    "codigo": "IT-17_UV",
+    "rev": "3",
+    "fecha": "05/11/2026"
+   },
    "area": "",
    "questions": [
     {
@@ -307,6 +334,11 @@ window.CURSO = {
    "title": "Acceso a las zonas high care",
    "desc": "Qué son las zonas high care, por dónde se entra y en qué orden se colocan los EPIs.",
    "file": "videos/high-care.mp4",
+   "ref": {
+    "codigo": "IT-10_HC",
+    "rev": "2",
+    "fecha": "19/05/2026"
+   },
    "area": "",
    "questions": [
     {
@@ -386,6 +418,11 @@ window.CURSO = {
    "title": "Limpieza y desinfección",
    "desc": "Productos químicos, colores de los útiles, pasos de la limpieza, registros y derrames.",
    "file": "videos/limpieza.mp4",
+   "ref": {
+    "codigo": "IT-16_PLD",
+    "rev": "1",
+    "fecha": "18/11/2025"
+   },
    "area": "",
    "questions": [
     {
@@ -455,6 +492,11 @@ window.CURSO = {
    "title": "Manipulación de alérgenos",
    "desc": "Qué alérgenos tenemos, cómo evitar la contaminación cruzada y normas para el personal.",
    "file": "videos/alergenos.mp4",
+   "ref": {
+    "codigo": "IT-11_ALG",
+    "rev": "1",
+    "fecha": "11/12/2025"
+   },
    "area": "",
    "questions": [
     {
@@ -524,6 +566,11 @@ window.CURSO = {
    "title": "Producto no conforme",
    "desc": "Qué hacer si algo no está bien: separar, avisar, acotar y bloquear.",
    "file": "videos/no-conforme.mp4",
+   "ref": {
+    "codigo": "IT-15_NC",
+    "rev": "2",
+    "fecha": "12/08/2026"
+   },
    "area": "",
    "questions": [
     {
@@ -593,6 +640,11 @@ window.CURSO = {
    "title": "Food defense y fraude alimentario",
    "desc": "Proteger el producto de daños intencionados y reconocer las señales de fraude.",
    "file": "videos/food-defense.mp4",
+   "ref": {
+    "codigo": "IT-08_FD + IT-14_FA",
+    "rev": "1 + 1",
+    "fecha": "11/11/2025"
+   },
    "area": "",
    "questions": [
     {
@@ -662,6 +714,11 @@ window.CURSO = {
    "title": "IT del puesto: chocolatero (IT-18)",
    "desc": "Fundición de coberturas, identificación, registro y traslado de tanques.",
    "file": "videos/it-chocolatero.mp4",
+   "ref": {
+    "codigo": "IT-18_PRO",
+    "rev": "1",
+    "fecha": "09/12/2025"
+   },
    "doc": "docs/IT-18-chocolatero.pdf",
    "area": "Chocolatero",
    "questions": [
@@ -702,6 +759,11 @@ window.CURSO = {
    "title": "IT del puesto: bañado (IT-19)",
    "desc": "Organización y control de las actividades de bañado.",
    "file": "videos/it-banado.mp4",
+   "ref": {
+    "codigo": "IT-19_PRO",
+    "rev": "2",
+    "fecha": "27/11/2026"
+   },
    "doc": "docs/IT-19-banado.pdf",
    "area": "Bañado",
    "questions": [
@@ -742,6 +804,11 @@ window.CURSO = {
    "title": "IT del puesto: envasado (IT-20)",
    "desc": "Envasado y etiquetado del producto terminado.",
    "file": "videos/it-envasado.mp4",
+   "ref": {
+    "codigo": "IT-20_PRO",
+    "rev": "2",
+    "fecha": "27/11/2026"
+   },
    "doc": "docs/IT-20-envasado.pdf",
    "area": "Envasado",
    "questions": [
@@ -782,6 +849,11 @@ window.CURSO = {
    "title": "IT del puesto: almacén (IT-26)",
    "desc": "Almacenamiento en almacenes y cámaras: temperatura, trazabilidad y FEFO.",
    "file": "videos/it-almacen.mp4",
+   "ref": {
+    "codigo": "IT-26_PRO",
+    "rev": "1",
+    "fecha": "27/11/2026"
+   },
    "doc": "docs/IT-26-almacen.pdf",
    "area": "Almacén",
    "questions": [

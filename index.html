@@ -17,7 +17,7 @@
 <script src="common.js"></script>
 <script>
 {
-const {esc,fmt,MAXT,passPct,totals}=FX, $=s=>document.querySelector(s), app=$('#app'), C=window.CURSO;
+const {esc,fmt,MAXT,passPct,totals,refTxt,certHTML,repetir,plusMonth,day}=FX, $=s=>document.querySelector(s), app=$('#app'), C=window.CURSO;
 let tt=0;
 const ls={get(k){try{return JSON.parse(localStorage.getItem('fx-'+k))}catch(_){return null}},set(k,v){try{localStorage.setItem('fx-'+k,JSON.stringify(v))}catch(_){}}};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
@@ -25,7 +25,7 @@ const S={view:'welcome',name:ls.get('name')||'',area:ls.get('area')||'',step:0,w
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
 const forMe=x=>!x.area||x.area===S.area||(!!C.areaTodas&&S.area===C.areaTodas), mods=()=>C.modules.filter(forMe);
 const QS=m=>(m?.questions||[]).filter(q=>q&&q.q&&q.opts?.length>1), testMods=()=>mods().filter(m=>QS(m).length);
-const closed=r=>r&&(r.passed||r.tries>=MAXT);
+const closed=r=>!!(r&&r.passed);
 const rail=cur=>{const n=mods().length;let h='';for(let i=0;i<n;i++){const r=S.rec?.mods?.[mods()[i].title];h+=`<li class="${i===cur?'cur':closed(r)||(i<cur&&!QS(mods()[i]).length)?'done':''}"></li>`}return `<ol class="rail" aria-label="Paso ${cur+1} de ${n}">${h}</ol>`};
 const ring=(p,ok)=>{const L=2*Math.PI*52;return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Nota ${p}%"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${ok?'var(--ok)':'var(--acc)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L*p/100} ${L}" transform="rotate(-90 60 60)"/><text x="60" y="70" text-anchor="middle">${p}%</text></svg>`};
 
@@ -36,7 +36,7 @@ welcome(){
   return `<h2>${esc(C.bienvenida||'Te damos la bienvenida')}</h2>${I.map(t=>`<p>${esc(t)}</p>`).join('')}${H.length?`<h3 style="margin-top:18px">¿Cómo funciona la formación?</h3><ul class="how">${H.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
   <label>¿En qué área vas a trabajar?</label><div class="row" style="margin-top:4px">${C.areas.map(a=>`<button data-area="${esc(a)}" class="${S.area===a?'pri':''}" aria-pressed="${S.area===a}">${esc(a)}</button>`).join('')}</div>${S.area?'':'<p class="mut small">Elige tu área para ver tu formación completa.</p>'}${C.areaTodas?`<p class="mut small">Elige «${esc(C.areaTodas)}» si no trabajas en un puesto de línea (coordinación, calidad, mantenimiento…): verás las instrucciones de todos los puestos.</p>`:''}
   <ol class="steps">${mods().map((x,i)=>{const n=QS(x).length;return `<li><b>${i+1}</b><span>${esc(x.title)} <span class="mut small">· ${x.kind==='doc'?'lectura':'vídeo'}${n?` + test de ${n} preguntas`:''}${x.area?' · '+esc(x.area):''}</span></span></li>`}).join('')}</ol>
-  ${H.length?'':`<p class="mut small">Cada test se aprueba con un ${passPct()}% y tienes ${MAXT} intentos.</p>`}
+  ${H.length?'':`<p class="mut small">Cada test se aprueba con un ${passPct()}% y puedes repetirlo las veces que necesites.</p>`}
   ${m?`<p>${going?'Tienes la formación a medias':'Ya completaste la formación'} · <span class="mut small">${esc(fmt(m.at))}</span></p>`:''}
   ${m&&m.done?'':`<label for="nm">Tu nombre y apellidos</label><input type="text" id="nm" autocomplete="name" value="${esc(S.name)}" placeholder="Ej.: Lucía Martín Ruiz">`}
   <div class="row">${m&&m.done?'<button class="pri" data-act="seeres">Ver mi resultado</button>':`<button class="pri" data-act="start">${going?'Continuar donde lo dejé':'Empezar'}</button>${going?'<button data-act="restart">Empezar de nuevo</button>':''}`}</div>`;
@@ -47,22 +47,23 @@ video(){
     :doc?`<iframe class="pdf" src="${src}" title="${esc(x.title)}"></iframe><div class="row" style="margin-top:12px"><a class="btn" href="${src}" target="_blank" rel="noopener">Abrir el documento en grande</a><span class="sp"></span><label class="opt" style="margin:0"><input type="checkbox" id="rd" ${S.watched[S.step]?'checked':''}>He leído y entendido el documento</label></div>`
     :`<video id="vid" controls playsinline preload="metadata" src="${src}"></video>`;
   const label=QS(x).length&&!c?'Hacer el test':last?'Terminar':'Siguiente';
-  return `${rail(S.step)}<p class="kick">Paso ${S.step+1} de ${mods().length} · ${doc?'Lectura':'Vídeo'}${r?` · test: ${r.passed?'aprobado':r.tries>=MAXT?'sin intentos':`intento ${r.tries} de ${MAXT}`}`:''}</p><h2>${esc(x.title)}</h2>
+  return `${rail(S.step)}<p class="kick">Paso ${S.step+1} de ${mods().length} · ${doc?'Lectura':'Vídeo'}${r?` · test: ${r.passed?'aprobado':`${r.tries} ${r.tries===1?'intento':'intentos'}`}`:''}</p><h2>${esc(x.title)}</h2>${x.ref?`<p class="ref">Basado en: ${esc(refTxt(x.ref))}</p>`:''}
   ${body}${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.doc?`<p><a class="btn" href="${esc(x.doc)}" target="_blank" rel="noopener">Ver la instrucción completa (PDF)</a></p>`:''}
   <div class="row">${S.step>0?'<button data-act="prev">Anterior</button>':''}<span class="sp"></span><span class="mut small" id="hint">${ok?'':doc?'Marca la casilla para continuar':'Termina el vídeo para continuar'}</span><button class="pri" id="nx" data-act="next" ${ok?'':'disabled'}>${label}</button></div>`;
 },
 mtest(){
   const x=mods()[S.step],Q=QS(x),n=(S.rec.mods[x.title]?.tries||0)+1;
-  return `${rail(S.step)}<p class="kick">Test · ${esc(x.title)} · intento ${n} de ${MAXT}</p><h2>¿Qué has aprendido?</h2><p class="mut">Responde las ${Q.length} preguntas. Necesitas un ${passPct()}% para aprobar.</p>
+  return `${rail(S.step)}<p class="kick">Test · ${esc(x.title)} · intento ${n}</p><h2>¿Qué has aprendido?</h2><p class="mut">Responde las ${Q.length} preguntas. Necesitas un ${passPct()}% para aprobar.${n>MAXT?`</p><p class="warn">Recuerda: como has necesitado más de ${MAXT} intentos, dentro de 1 mes se te pedirá que repitas esta formación.`:''}</p>
   ${Q.map((q,i)=>`<fieldset class="q" style="border:0;margin:0;padding-inline:0"><h3>${i+1}. ${esc(q.q)}</h3>${q.opts.map((o,j)=>`<label class="opt"><input type="radio" name="a${i}" value="${j}" data-ans="${i}" ${S.answers[i]===j?'checked':''}>${esc(o)}</label>`).join('')}</fieldset>`).join('')}
   <div class="row"><button data-act="rewatch">Volver ${x.kind==='doc'?'al documento':'al vídeo'}</button><span class="sp"></span><button class="pri" data-act="submit">Enviar respuestas</button></div>`;
 },
 mres(){
-  const x=mods()[S.step],r=S.rec.mods[x.title],last=S.step===mods().length-1,out=!r.passed&&r.tries>=MAXT,wrong=S.last.filter(v=>!v.ok);
-  return `${rail(S.step)}<div class="res">${ring(r.pct,r.passed)}<div><p class="kick">${esc(x.title)}</p><h2>${r.passed?'¡Test aprobado!':out?'Has agotado los intentos':'Aún no has aprobado'}</h2><p>Has acertado <strong>${r.score} de ${r.total}</strong> preguntas.${!r.passed&&!out?` Te quedan <strong>${MAXT-r.tries}</strong> ${MAXT-r.tries===1?'intento':'intentos'}.`:''}</p>
-  ${out?'<p class="mut">Puedes continuar con la formación. Tu responsable verá este resultado y repasará el tema contigo.</p>':''}<p class="mut small" id="sv">${esc(S.saved)}</p></div></div>
-  ${wrong.length?`<h3 style="margin-top:22px;font-size:19px">${r.passed||out?'Repasa lo que fallaste':'Preguntas que debes repasar'}</h3><ul>${wrong.map(v=>`<li>${esc(v.q)}${r.passed||out?`<br><span class="ok-t small">Respuesta correcta: ${esc(v.correct)}</span>`:''}</li>`).join('')}</ul>`:''}
-  <div class="row">${S.saved.startsWith('No se')?'<button data-act="resave">Reintentar guardar</button>':''}${!r.passed&&!out?`<button data-act="rewatch">Volver a ${x.kind==='doc'?'leer el documento':'ver el vídeo'}</button><span class="sp"></span><button class="pri" data-act="retry">Repetir el test</button>`:`<span class="sp"></span><button class="pri" data-act="after">${last?'Ver mi resultado':'Siguiente paso'}</button>`}</div>`;
+  const x=mods()[S.step],r=S.rec.mods[x.title],last=S.step===mods().length-1,wrong=S.last.filter(v=>!v.ok),rp=repetir(r),many=!r.passed&&r.tries>=MAXT;
+  return `${rail(S.step)}<div class="res">${ring(r.pct,r.passed)}<div><p class="kick">${esc(x.title)} · intento ${r.tries}</p><h2>${r.passed?'¡Test aprobado!':'Aún no has aprobado'}</h2><p>Has acertado <strong>${r.score} de ${r.total}</strong> preguntas.${!r.passed?' Puedes repetir el test las veces que necesites.':''}</p>
+  ${rp?`<p class="warn">Has necesitado más de ${MAXT} intentos, así que <strong>dentro de 1 mes</strong> (antes del ${day(rp)}) se te pedirá que repitas esta formación. Tu responsable te avisará.</p>`:''}
+  ${many?`<p class="warn">Llevas ${r.tries} intentos. Puedes seguir intentándolo, pero debido al elevado número de intentos, <strong>dentro de 1 mes se te pedirá que repitas esta formación</strong>. Te recomendamos volver a ver el vídeo antes del siguiente intento.</p>`:''}<p class="mut small" id="sv">${esc(S.saved)}</p></div></div>
+  ${wrong.length?`<h3 style="margin-top:22px;font-size:19px">${r.passed?'Repasa lo que fallaste':'Preguntas que debes repasar'}</h3><ul>${wrong.map(v=>`<li>${esc(v.q)}${r.passed?`<br><span class="ok-t small">Respuesta correcta: ${esc(v.correct)}</span>`:''}</li>`).join('')}</ul>`:''}
+  <div class="row">${S.saved.startsWith('No se')?'<button data-act="resave">Reintentar guardar</button>':''}${!r.passed?`<button data-act="rewatch">Volver a ${x.kind==='doc'?'leer el documento':'ver el vídeo'}</button><span class="sp"></span><button class="pri" data-act="retry">Repetir el test</button>`:`<span class="sp"></span><button class="pri" data-act="after">${last?'Ir a la firma':'Siguiente paso'}</button>`}</div>`;
 },
 sign(){
   const d=C.declaracion||'Declaro que he realizado la formación de bienvenida de Froozz, que he visto todos sus contenidos y que he entendido las normas que se explican.';
@@ -74,7 +75,7 @@ sign(){
 result(){
   const rec=S.rec,t=totals(rec.mods);
   return `<div class="res">${ring(t.pct,rec.passed)}<div><h2>${rec.passed?'¡Enhorabuena, has completado la formación!':'Formación terminada'}</h2><p>Has aprobado <strong>${t.passedTests} de ${testMods().length}</strong> tests y acertado ${t.score} de ${t.total} preguntas.</p>${rec.passed?'':'<p class="mut">Tu responsable verá los tests pendientes y los repasará contigo.</p>'}<p class="mut small" id="sv">${esc(S.saved)}</p></div></div>
-  ${rec.firma?`<div class="signed"><img src="${esc(rec.firma)}" alt="Tu firma"><span class="mut small">Firmado el ${esc(fmt(rec.firmado))}</span></div>`:''}
+  ${rec.firma?`<div class="signed"><img src="${esc(rec.firma)}" alt="Tu firma"><span class="mut small">Firmado el ${esc(fmt(rec.firmado))}</span><span class="sp"></span><button class="pri" data-act="mycert">Descargar mi certificado</button></div><p class="mut small">Se abrirá tu certificado: pulsa «Imprimir o guardar en PDF» para guardarlo en tu móvil u ordenador.</p>`:''}
   <table style="margin-top:18px"><thead><tr><th>Test</th><th class="n">Nota</th><th class="n">Intentos</th><th>Resultado</th></tr></thead><tbody>${testMods().map(m=>{const r=rec.mods[m.title];return `<tr><td>${esc(m.title)}</td><td class="n">${r?r.pct+'%':'—'}</td><td class="n">${r?r.tries:0}</td><td>${r?`<span class="pill ${r.passed?'ok':'no'}">${r.passed?'Aprobado':'No aprobado'}</span>`:''}</td></tr>`}).join('')}</tbody></table>
   <div class="row">${S.saved.startsWith('No se')?'<button data-act="resave">Reintentar guardar</button>':''}<span class="sp"></span><button data-act="home">Volver al inicio</button></div>`;
 }};
@@ -97,17 +98,23 @@ function sigData(c){const o=document.createElement('canvas'),w=500,h=Math.round(
 function done(){if(S.watched[S.step])return;S.watched[S.step]=true;const b=$('#nx');if(b)b.disabled=false;const h=$('#hint');if(h)h.textContent=''}
 const go=v=>{S.view=v;render();window.scrollTo({top:0,behavior:'smooth'})};
 
+function myCert(){
+  const r=S.rec,t=totals(r.mods),w=window.open('','_blank');if(!w)return toast('Permite las ventanas emergentes para ver tu certificado');
+  const row={name:r.name,area:r.area,mods:r.mods,started:r.started,firmado:r.firmado,firma:r.firma,refs:r.refs||{},pct:t.pct,status:r.passed?'Aprobado':'No aprobado'};
+  w.document.write(certHTML([row],C,location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')));w.document.close();
+}
 function newRec(){return {id:uuid(),token:uuid(),name:S.name,area:S.area,started:Date.now(),at:Date.now(),done:false,passed:false,mods:{}}}
 function nextStep(){if(S.step<mods().length-1){S.step++;go('video')}else finish()}
 function finish(){go('sign')}
-function sign(){const c=$('#sig');if(!inked)return toast('Firma en el recuadro para terminar');S.rec.firma=sigData(c);S.rec.firmado=Date.now();S.rec.done=true;S.rec.passed=testMods().every(m=>S.rec.mods[m.title]?.passed);S.rec.at=Date.now();S.saved='Guardando…';go('result');save()}
+function sign(){const c=$('#sig');if(!inked)return toast('Firma en el recuadro para terminar');S.rec.firma=sigData(c);S.rec.refs={};mods().forEach(m=>{if(m.ref)S.rec.refs[m.title]=refTxt(m.ref)});S.rec.firmado=Date.now();S.rec.done=true;S.rec.passed=testMods().every(m=>S.rec.mods[m.title]?.passed);S.rec.at=Date.now();S.saved='Guardando…';go('result');save()}
 function submit(){
   const x=mods()[S.step],Q=QS(x);
   if(Q.some((_,i)=>S.answers[i]===undefined))return toast('Responde todas las preguntas antes de enviar');
   const ans=Q.map((q,i)=>({q:q.q,given:q.opts[S.answers[i]]??'',correct:q.opts[+q.ans]??'',ok:+S.answers[i]===+q.ans}));
   const score=ans.filter(a=>a.ok).length,pct=Math.round(score/Q.length*100),prev=S.rec.mods[x.title];
-  const n=(prev?.tries||0)+1,hist=(prev?.hist||[]).concat([{n,pct,score,at:Date.now(),answers:ans.map(a=>({q:a.q,given:a.given,correct:a.correct,ok:a.ok}))}]);
+  const n=(prev?.tries||0)+1,hist=(prev?.hist||[]).concat([{n,pct,score,at:Date.now(),ref:refTxt(x.ref),answers:ans.map(a=>({q:a.q,given:a.given,correct:a.correct,ok:a.ok}))}]);
   S.rec.mods[x.title]={score,total:Q.length,pct,passed:pct>=passPct(),tries:n,hist,at:Date.now()};
+  if(S.rec.mods[x.title].passed&&n>MAXT)S.rec.mods[x.title].repetir=plusMonth(Date.now());
   S.rec.at=Date.now();S.last=ans;S.saved='Guardando tu nota…';go('mres');save();
 }
 async function save(){
@@ -116,7 +123,7 @@ async function save(){
   try{
     if(!window.SUPABASE_KEY||SUPABASE_KEY.startsWith('PEGAR'))throw new Error('sin clave');
     const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/guardar_resultado',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},
-      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started,firma:r.firma||null,firmado:r.firmado||null}})});
+      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started,firma:r.firma||null,firmado:r.firmado||null,refs:r.refs||null}})});
     if(!res.ok)throw new Error(res.status);
     S.saved='Tu nota se ha guardado y tu responsable ya puede verla.';
   }catch(e){S.saved='No se pudo guardar tu nota. Comprueba tu conexión y pulsa «Reintentar guardar».'}
@@ -140,6 +147,7 @@ app.addEventListener('click',e=>{
   if(a==='resave'){S.saved='Guardando…';render();save()}
   if(a==='home')go('welcome');
   if(a==='seeres'){S.saved='';go('result')}
+  if(a==='mycert')myCert();
   if(a==='sigclear')pad($('#sig'));
   if(a==='sign')sign();
 });

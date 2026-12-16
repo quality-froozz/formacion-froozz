@@ -17,13 +17,13 @@
 <script src="common.js"></script>
 <script>
 {
-const {esc,fmt,MAXT,passPct,totals,refTxt,certHTML,repetir,plusMonth,day}=FX, $=s=>document.querySelector(s), app=$('#app'), C=window.CURSO;
+const {esc,fmt,MAXT,passPct,totals,refTxt,certHTML,repetir,plusMonth,day,forArea}=FX, $=s=>document.querySelector(s), app=$('#app'), C=window.CURSO;
 let tt=0;
 const ls={get(k){try{return JSON.parse(localStorage.getItem('fx-'+k))}catch(_){return null}},set(k,v){try{localStorage.setItem('fx-'+k,JSON.stringify(v))}catch(_){}}};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-const S={view:'welcome',name:ls.get('name')||'',area:ls.get('area')||'',step:0,watched:{},answers:{},rec:ls.get('rec'),last:null,saved:''};
+const S={pstep:0,pread:{},view:'welcome',name:ls.get('name')||'',dni:ls.get('dni')||'',area:ls.get('area')||'',step:0,watched:{},answers:{},rec:ls.get('rec'),last:null,saved:''};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
-const forMe=x=>!x.area||x.area===S.area||(!!C.areaTodas&&S.area===C.areaTodas), mods=()=>C.modules.filter(forMe);
+const forMe=x=>forArea(x,S.area,C)&&!x.block, mods=()=>C.modules.filter(forMe), prlAll=()=>S.area?C.modules.filter(x=>x.block==='prl'&&forArea(x,S.area,C)):[], prlMods=()=>prlAll().filter(x=>x.kind==='doc');
 const QS=m=>(m?.questions||[]).filter(q=>q&&q.q&&q.opts?.length>1), testMods=()=>mods().filter(m=>QS(m).length);
 const closed=r=>!!(r&&r.passed);
 const rail=cur=>{const n=mods().length;let h='';for(let i=0;i<n;i++){const r=S.rec?.mods?.[mods()[i].title];h+=`<li class="${i===cur?'cur':closed(r)||(i<cur&&!QS(mods()[i]).length)?'done':''}"></li>`}return `<ol class="rail" aria-label="Paso ${cur+1} de ${n}">${h}</ol>`};
@@ -31,24 +31,28 @@ const ring=(p,ok)=>{const L=2*Math.PI*52;return `<svg class="ring" viewBox="0 0 
 
 const V={
 welcome(){
-  const m=S.rec,going=m&&!m.done;
+  const m=S.rec,going=m&&!m.done&&m.fStarted!==false,P=prlAll(),PD=prlMods(),pf=m&&m.prl&&m.prl.firmado;
   const I=[].concat(C.intro||[]),H=C.comoFunciona||[];
   return `<h2>${esc(C.bienvenida||'Te damos la bienvenida')}</h2>${I.map(t=>`<p>${esc(t)}</p>`).join('')}${H.length?`<h3 style="margin-top:18px">¿Cómo funciona la formación?</h3><ul class="how">${H.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
-  <label>¿En qué área vas a trabajar?</label><div class="row" style="margin-top:4px">${C.areas.map(a=>`<button data-area="${esc(a)}" class="${S.area===a?'pri':''}" aria-pressed="${S.area===a}">${esc(a)}</button>`).join('')}</div>${S.area?'':'<p class="mut small">Elige tu área para ver tu formación completa.</p>'}${C.areaTodas?`<p class="mut small">Elige «${esc(C.areaTodas)}» si no trabajas en un puesto de línea (coordinación, calidad, mantenimiento…): verás las instrucciones de todos los puestos.</p>`:''}
-  <ol class="steps">${mods().map((x,i)=>{const n=QS(x).length;return `<li><b>${i+1}</b><span>${esc(x.title)} <span class="mut small">· ${x.kind==='doc'?'lectura':'vídeo'}${n?` + test de ${n} preguntas`:''}${x.area?' · '+esc(x.area):''}</span></span></li>`}).join('')}</ol>
+  <label>¿En qué área vas a trabajar?</label><div class="row" style="margin-top:4px">${C.areas.map(a=>`<button data-area="${esc(a)}" class="${S.area===a?'pri':''}" aria-pressed="${S.area===a}">${esc(a)}</button>`).join('')}</div>${S.area?'':'<p class="mut small">Elige tu área para ver tu formación completa.</p>'}${C.areaTodas?`<p class="mut small">Elige «${esc(C.areaTodas)}» si no trabajas en un puesto de línea (coordinación, calidad, oficina…): verás las instrucciones de todos los puestos.</p>`:''}
+  ${S.area&&P.length?'<h3 style="margin-top:20px">1. Formación</h3>':''}<ol class="steps">${mods().map((x,i)=>{const n=QS(x).length;return `<li><b>${i+1}</b><span>${esc(x.title)} <span class="mut small">· ${x.kind==='info'?'información':x.kind==='doc'?'lectura':'vídeo'}${n?` + test de ${n} preguntas`:''}${x.area?' · '+esc(x.area):''}</span></span></li>`}).join('')}</ol>
   ${H.length?'':`<p class="mut small">Cada test se aprueba con un ${passPct()}% y puedes repetirlo las veces que necesites.</p>`}
   ${m?`<p>${going?'Tienes la formación a medias':'Ya completaste la formación'} · <span class="mut small">${esc(fmt(m.at))}</span></p>`:''}
   ${m&&m.done?'':`<label for="nm">Tu nombre y apellidos</label><input type="text" id="nm" autocomplete="name" value="${esc(S.name)}" placeholder="Ej.: Lucía Martín Ruiz">`}
-  <div class="row">${m&&m.done?'<button class="pri" data-act="seeres">Ver mi resultado</button>':`<button class="pri" data-act="start">${going?'Continuar donde lo dejé':'Empezar'}</button>${going?'<button data-act="restart">Empezar de nuevo</button>':''}`}</div>`;
+  <div class="row">${m&&m.done?'<button class="pri" data-act="seeres">Ver mi resultado</button>':`<button class="pri" data-act="start">${going?'Continuar la formación':'Empezar la formación'}</button>${going?'<button data-act="restart">Empezar de nuevo</button>':''}`}</div>
+  ${S.area&&P.length?`<div class="prlbox"><h3>2. Documentación de PRL <span class="mut small">· aparte de la formación</span></h3>
+  ${!PD.length?`<p>${esc((P[0]||{}).desc||'')}</p>`:pf?`<p>✅ Firmaste tu documentación de PRL el ${esc(fmt(m.prl.firmado))}.</p>`:`<p class="mut">Lee y firma tus registros de Prevención de Riesgos Laborales. Puedes hacerlo antes o después de la formación.</p><ul>${PD.map(x=>`<li>${esc(x.title.replace(/^PRL: (.)/,(_,c)=>c.toUpperCase()))}</li>`).join('')}</ul>
+  <label for="dn">Tu DNI o NIE</label><input type="text" id="dn" autocomplete="off" value="${esc(S.dni)}" placeholder="Ej.: 12345678Z" style="text-transform:uppercase">
+  <div class="row"><button class="pri" data-act="prlstart">Leer y firmar la PRL</button></div>`}</div>`:''}`;
 },
 video(){
   const x=mods()[S.step],last=S.step===mods().length-1,doc=x.kind==='doc',src=esc(x.file||''),r=S.rec.mods[x.title],c=closed(r),ok=S.watched[S.step]||c||!x.file;
-  const body=!x.file?`<div class="novid">Este contenido aún no está disponible.<br>Puedes continuar.</div>`
+  const body=x.kind==='info'?`<div class="novid" style="text-align:left">${esc(x.desc||'')}</div>`:!x.file?`<div class="novid">Este contenido aún no está disponible.<br>Puedes continuar.</div>`
     :doc?`<iframe class="pdf" src="${src}" title="${esc(x.title)}"></iframe><div class="row" style="margin-top:12px"><a class="btn" href="${src}" target="_blank" rel="noopener">Abrir el documento en grande</a><span class="sp"></span><label class="opt" style="margin:0"><input type="checkbox" id="rd" ${S.watched[S.step]?'checked':''}>He leído y entendido el documento</label></div>`
     :`<video id="vid" controls playsinline preload="metadata" src="${src}"></video>`;
   const label=QS(x).length&&!c?'Hacer el test':last?'Terminar':'Siguiente';
-  return `${rail(S.step)}<p class="kick">Paso ${S.step+1} de ${mods().length} · ${doc?'Lectura':'Vídeo'}${r?` · test: ${r.passed?'aprobado':`${r.tries} ${r.tries===1?'intento':'intentos'}`}`:''}</p><h2>${esc(x.title)}</h2>${x.ref?`<p class="ref">Basado en: ${esc(refTxt(x.ref))}</p>`:''}
-  ${body}${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.doc?`<p><a class="btn" href="${esc(x.doc)}" target="_blank" rel="noopener">Ver la instrucción completa (PDF)</a></p>`:''}
+  return `${rail(S.step)}<p class="kick">Paso ${S.step+1} de ${mods().length} · ${x.kind==='info'?'Información':doc?'Lectura':'Vídeo'}${r?` · test: ${r.passed?'aprobado':`${r.tries} ${r.tries===1?'intento':'intentos'}`}`:''}</p><h2>${esc(x.title)}</h2>${x.ref&&x.kind!=='info'?`<p class="ref">Basado en: ${esc(refTxt(x.ref))}</p>`:''}
+  ${body}${x.desc&&x.kind!=='info'?`<p>${esc(x.desc)}</p>`:''}${x.doc?`<p><a class="btn" href="${esc(x.doc)}" target="_blank" rel="noopener">Ver la instrucción completa (PDF)</a></p>`:''}
   <div class="row">${S.step>0?'<button data-act="prev">Anterior</button>':''}<span class="sp"></span><span class="mut small" id="hint">${ok?'':doc?'Marca la casilla para continuar':'Termina el vídeo para continuar'}</span><button class="pri" id="nx" data-act="next" ${ok?'':'disabled'}>${label}</button></div>`;
 },
 mtest(){
@@ -71,6 +75,23 @@ sign(){
   <p>${esc(d)}</p><p class="mut small">${esc(S.rec.name)}${S.rec.area?' · '+esc(S.rec.area):''} · ${esc(new Date().toLocaleDateString('es-ES'))}</p>
   <label>Firma aquí con el dedo o con el ratón</label><div class="sigbox"><canvas id="sig" aria-label="Recuadro para firmar"></canvas><span class="sigline"></span></div>
   <div class="row"><button data-act="sigclear">Borrar firma</button><span class="sp"></span><button class="pri" data-act="sign">Firmar y terminar</button></div>`;
+},
+pdoc(){
+  const D=prlMods(),x=D[S.pstep],ok=!!S.pread[S.pstep],last=S.pstep===D.length-1,src=esc(x.file||'');
+  return `<p class="kick">Documentación de PRL · ${S.pstep+1} de ${D.length}</p><h2>${esc(x.title.replace(/^PRL: (.)/,(_,c)=>c.toUpperCase()))}</h2>
+  <iframe class="pdf" src="${src}" title="${esc(x.title)}"></iframe><div class="row" style="margin-top:12px"><a class="btn" href="${src}" target="_blank" rel="noopener">Abrir el documento en grande</a><span class="sp"></span><label class="opt" style="margin:0"><input type="checkbox" id="prd" ${ok?'checked':''}>He leído y entendido el documento</label></div>
+  ${x.desc?`<p>${esc(x.desc.replace(/ Al firmar la formación,.*$/,''))}</p>`:''}
+  <div class="row"><button data-act="${S.pstep?'pprev':'home'}">${S.pstep?'Anterior':'Volver al inicio'}</button><span class="sp"></span><span class="mut small" id="phint">${ok?'':'Marca la casilla para continuar'}</span><button class="pri" id="pnx" data-act="pnext" ${ok?'':'disabled'}>${last?'Ir a la firma':'Siguiente'}</button></div>`;
+},
+psign(){
+  return `<p class="kick">Documentación de PRL · Firma</p><h2>Firma tu documentación de PRL</h2>
+  <p>${esc(C.prlDeclaracion||'')}</p><p class="mut small">${esc(S.rec.name)} · DNI ${esc(S.rec.dni||'')} · ${esc(S.rec.area||'')} · ${esc(new Date().toLocaleDateString('es-ES'))}</p>
+  <label>Firma aquí con el dedo o con el ratón</label><div class="sigbox"><canvas id="sig" aria-label="Recuadro para firmar"></canvas><span class="sigline"></span></div>
+  <div class="row"><button data-act="sigclear">Borrar firma</button><span class="sp"></span><button class="pri" data-act="psign">Firmar</button></div>`;
+},
+pres(){
+  return `<div class="res"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ok)" stroke-width="12"/><path d="M38 62 L54 78 L84 46" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>Documentación de PRL firmada</h2><p>Gracias. Tu responsable ya tiene tus registros de PRL firmados.</p><p class="mut small" id="sv">${esc(S.saved)}</p></div></div>
+  <div class="row">${S.saved.startsWith('No se')?'<button data-act="resave">Reintentar guardar</button>':''}<span class="sp"></span><button class="pri" data-act="home">Volver al inicio</button></div>`;
 },
 result(){
   const rec=S.rec,t=totals(rec.mods);
@@ -100,10 +121,10 @@ const go=v=>{S.view=v;render();window.scrollTo({top:0,behavior:'smooth'})};
 
 function myCert(){
   const r=S.rec,t=totals(r.mods),w=window.open('','_blank');if(!w)return toast('Permite las ventanas emergentes para ver tu certificado');
-  const row={name:r.name,area:r.area,mods:r.mods,started:r.started,firmado:r.firmado,firma:r.firma,refs:r.refs||{},pct:t.pct,status:r.passed?'Aprobado':'No aprobado'};
+  const row={name:r.name,dni:r.dni,area:r.area,mods:r.mods,started:r.started,firmado:r.firmado,firma:r.firma,refs:r.refs||{},pct:t.pct,status:r.passed?'Aprobado':'No aprobado'};
   w.document.write(certHTML([row],C,location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'')));w.document.close();
 }
-function newRec(){return {id:uuid(),token:uuid(),name:S.name,area:S.area,started:Date.now(),at:Date.now(),done:false,passed:false,mods:{}}}
+function newRec(){return {id:uuid(),token:uuid(),name:S.name,dni:S.dni,area:S.area,started:Date.now(),at:Date.now(),done:false,passed:false,mods:{}}}
 function nextStep(){if(S.step<mods().length-1){S.step++;go('video')}else finish()}
 function finish(){go('sign')}
 function sign(){const c=$('#sig');if(!inked)return toast('Firma en el recuadro para terminar');S.rec.firma=sigData(c);S.rec.refs={};mods().forEach(m=>{if(m.ref)S.rec.refs[m.title]=refTxt(m.ref)});S.rec.firmado=Date.now();S.rec.done=true;S.rec.passed=testMods().every(m=>S.rec.mods[m.title]?.passed);S.rec.at=Date.now();S.saved='Guardando…';go('result');save()}
@@ -123,20 +144,20 @@ async function save(){
   try{
     if(!window.SUPABASE_KEY||SUPABASE_KEY.startsWith('PEGAR'))throw new Error('sin clave');
     const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/guardar_resultado',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},
-      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started,firma:r.firma||null,firmado:r.firmado||null,refs:r.refs||null}})});
+      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started,firma:r.firma||null,firmado:r.firmado||null,refs:r.refs||null,dni:r.dni||null,prl:r.prl||null}})});
     if(!res.ok)throw new Error(res.status);
     S.saved='Tu nota se ha guardado y tu responsable ya puede verla.';
   }catch(e){S.saved='No se pudo guardar tu nota. Comprueba tu conexión y pulsa «Reintentar guardar».'}
-  if(S.view==='mres'||S.view==='result')render();
+  if(S.view==='mres'||S.view==='result'||S.view==='pres')render();
 }
 
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
-  if(b.dataset.area!==undefined){S.area=b.dataset.area;ls.set('area',S.area);return render()}
+  if(b.dataset.area!==undefined){const nn=$('#nm'),dd=$('#dn');if(nn)S.name=nn.value;if(dd)S.dni=dd.value;S.area=b.dataset.area;ls.set('area',S.area);return render()}
   if(a==='start'||a==='restart'){const n=$('#nm').value.trim();if(!S.area)return toast('Elige el área en la que vas a trabajar');if(n.length<3){$('#nm').focus();return toast('Escribe tu nombre y apellidos')}
     S.name=n;ls.set('name',n);S.answers={};S.watched={};S.step=0;
-    if(a==='start'&&S.rec&&!S.rec.done){S.rec.name=n;S.rec.area=S.area;const M=mods(),i=M.findIndex(x=>QS(x).length&&!closed(S.rec.mods[x.title]));S.step=i<0?M.length-1:i}
-    else S.rec=newRec();
+    if(a==='start'&&S.rec&&!S.rec.done){S.rec.name=n;S.rec.area=S.area;const M=mods(),i=S.rec.fStarted===false?0:M.findIndex(x=>QS(x).length&&!closed(S.rec.mods[x.title]));S.rec.fStarted=true;S.step=i<0?M.length-1:i}
+    else{const old=S.rec;S.rec=newRec();if(old&&old.prl){S.rec.prl=old.prl;S.rec.dni=old.dni}}
     ls.set('rec',S.rec);return go('video')}
   if(a==='next'){const x=mods()[S.step];if(QS(x).length&&!closed(S.rec.mods[x.title])){S.answers={};return go('mtest')}return nextStep()}
   if(a==='prev'){S.step--;go('video')}
@@ -148,12 +169,19 @@ app.addEventListener('click',e=>{
   if(a==='home')go('welcome');
   if(a==='seeres'){S.saved='';go('result')}
   if(a==='mycert')myCert();
+  if(a==='prlstart'){const n=($('#nm')?.value||S.rec?.name||'').trim();if(!S.area)return toast('Elige el área en la que vas a trabajar');if(n.length<3){$('#nm')?.focus();return toast('Escribe tu nombre y apellidos')}
+    const dn=($('#dn').value||'').toUpperCase().replace(/[\s.-]/g,'');if(!/^([0-9]{8}|[XYZ][0-9]{7})[A-Z]$/.test(dn)){$('#dn').focus();return toast('Escribe tu DNI o NIE completo, con la letra')}
+    S.name=n;ls.set('name',n);S.dni=dn;ls.set('dni',dn);if(!S.rec){S.rec=newRec();S.rec.fStarted=false}if(!S.rec.done)S.rec.name=n;S.rec.area=S.rec.area||S.area;S.rec.dni=dn;ls.set('rec',S.rec);S.pstep=0;S.pread={};return go('pdoc')}
+  if(a==='pprev'){S.pstep--;go('pdoc')}
+  if(a==='pnext'){if(S.pstep<prlMods().length-1){S.pstep++;go('pdoc')}else go('psign')}
+  if(a==='psign'){const c=$('#sig');if(!inked)return toast('Firma en el recuadro para terminar');S.rec.prl={firma:sigData(c),firmado:Date.now(),docs:prlMods().map(m=>m.file)};S.rec.at=Date.now();S.saved='Guardando…';go('pres');save()}
   if(a==='sigclear')pad($('#sig'));
   if(a==='sign')sign();
 });
 app.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.ans!==undefined){S.answers[+t.dataset.ans]=+t.value;return}
+  if(t.id==='prd'){S.pread[S.pstep]=t.checked;const b=$('#pnx');if(b)b.disabled=!t.checked;const h=$('#phint');if(h)h.textContent=t.checked?'':'Marca la casilla para continuar';return}
   if(t.id==='rd'){S.watched[S.step]=t.checked;const b=$('#nx');if(b)b.disabled=!t.checked;const h=$('#hint');if(h)h.textContent=t.checked?'':'Marca la casilla para continuar'}
 });
 render();

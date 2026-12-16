@@ -26,6 +26,212 @@ window.CURSO = {
   "rev": "4",
   "fecha": "16/12/2026"
  },
+ "dpt": {
+  "op": {
+   "titulo": "Operario de Producción",
+   "sub": "(incluye operarios del área de fundición de chocolates, bañado, envasado, encajado y paletizado)",
+   "departamento": "Producción",
+   "sustituto": "Operario de Producción",
+   "reporte": "Coordinador de Turno / Especialista de Producción",
+   "firmaSustituto": false,
+   "secciones": [
+    [
+     "REQUISITOS DEL PUESTO",
+     [
+      "Experiencia en entornos alimentarios.",
+      "Se valorará disponibilidad de cursos en industria alimentaria o manipulación de alimentos.",
+      "Familiaridad con normas de higiene y seguridad alimentaria (HACCP) y capacidad para operar maquinaria básica de producción.",
+      "Formación en limpieza y desinfección de instalaciones."
+     ]
+    ],
+    [
+     "RESPONSABILIDADES",
+     [
+      "Realizar tareas en la línea de producción para el procesamiento y envasado de productos alimentarios.",
+      "Seguir los procedimientos establecidos y cumplir con los estándares de calidad y seguridad.",
+      "Operar la maquinaria y equipos de producción.",
+      "Respetar el flujo de materiales e ingredientes.",
+      "Controlar de manera continua visual e integridad de los productos.",
+      "Mantener el área de trabajo limpia y ordenada.",
+      "Efectuar tareas de limpieza asignadas antes del arranque y después del cierre productivo."
+     ]
+    ],
+    [
+     "HABILIDADES Y COMPETENCIAS",
+     [
+      "Responsabilidad y Compromiso",
+      "Adaptabilidad y Flexibilidad",
+      "Atención al detalle",
+      "Trabajo en equipo",
+      "Organización y limpieza",
+      "Capacidad de trabajo a turnos rotativos"
+     ]
+    ],
+    [
+     "OBJETIVOS DEL PUESTO",
+     [
+      "Cumplimiento de Estándares de Calidad",
+      "Cumplimiento de Normativas de Higiene y Seguridad",
+      "Resolución de problemas",
+      "Productividad en la Línea",
+      "Reducción de Desperdicios",
+      "Orden y limpieza del Área de Trabajo",
+      "Limpieza y desinfección de áreas y superficies"
+     ]
+    ]
+   ]
+  },
+  "car": {
+   "titulo": "Carretillero",
+   "sub": "(Forklift Operator)",
+   "departamento": "Producción",
+   "sustituto": "Técnico de Almacén",
+   "reporte": "Coordinador de Turno / Especialista de Producción",
+   "firmaSustituto": true,
+   "secciones": [
+    [
+     "REQUISITOS DEL PUESTO",
+     [
+      "Formación mínima en ESO o similar.",
+      "Carné de carretillero en vigor y experiencia en manejo de carretillas elevadoras.",
+      "Experiencia previa en entornos industriales, logísticos o alimentarios.",
+      "Disponibilidad para trabajar en turnos y cumplimiento de normas de seguridad y PRL."
+     ]
+    ],
+    [
+     "RESPONSABILIDADES",
+     [
+      "Manejar carretillas elevadoras para la carga, descarga, traslado y ubicación de materiales, materias primas y producto terminado.",
+      "Abastecer las líneas de producción y retirar producto terminado, asegurando la continuidad del proceso productivo.",
+      "Realizar el correcto apilado, ubicación y etiquetado de los productos en las zonas asignadas del almacén.",
+      "Verificar el estado de la mercancía durante su manipulación.",
+      "Registrar movimientos de materiales, garantizando la trazabilidad.",
+      "Mantener el orden y la limpieza en las zonas de trabajo y tránsito.",
+      "Detectar y comunicar incidencias operativas, de seguridad o técnicas relacionadas con la carretilla o la mercancía."
+     ]
+    ],
+    [
+     "HABILIDADES Y COMPETENCIAS",
+     [
+      "Habilidad y precisión en el manejo de carretillas y equipos de manutención.",
+      "Responsabilidad y atención al detalle en la manipulación de mercancías.",
+      "Capacidad de coordinación y comunicación con almacén y producción.",
+      "Compromiso con la seguridad, el orden y el trabajo en equipo."
+     ]
+    ],
+    [
+     "OBJETIVOS DEL PUESTO",
+     [
+      "Garantizar el movimiento seguro y eficiente de materiales y productos dentro de la planta.",
+      "Asegurar el abastecimiento continuo de las líneas de producción.",
+      "Minimizar daños, mermas e incidencias durante la manipulación.",
+      "Cumplir los estándares de seguridad, calidad y orden establecidos."
+     ]
+    ]
+   ]
+  },
+  "lim": {
+   "titulo": "Personal de Limpieza",
+   "sub": "(Cleaning Staff)",
+   "departamento": "Producción",
+   "sustituto": "Personal de Limpieza",
+   "reporte": "Coordinador de Turno / Especialista de Producción",
+   "firmaSustituto": false,
+   "secciones": [
+    [
+     "REQUISITOS DEL PUESTO",
+     [
+      "Formación mínima en ESO o similar.",
+      "Experiencia previa en tareas de limpieza industrial, preferiblemente en entornos alimentarios.",
+      "Conocimientos básicos en el uso de productos químicos de limpieza y desinfección.",
+      "Disponibilidad para trabajar en turnos y cumplir normas de higiene y seguridad."
+     ]
+    ],
+    [
+     "RESPONSABILIDADES",
+     [
+      "Realizar la limpieza y desinfección de las áreas productivas, almacenes, zonas comunes y equipos según los planes establecidos.",
+      "Ejecutar correctamente los protocolos de limpieza y completar los registros requeridos",
+      "Utilizar de forma adecuada los productos, útiles y equipos de limpieza asignados.",
+      "Verificar el correcto estado de limpieza e higiene de las áreas antes de su puesta en marcha.",
+      "Gestionar y comunicar incidencias relacionadas con suciedad, derrames o riesgos higiénicos.",
+      "Cumplir estrictamente las normas de seguridad alimentaria, higiene personal y PRL.",
+      "Mantener el orden y cuidado de los equipos, herramientas y zonas de almacenamiento de productos de limpieza.",
+      "Colaborar con producción y calidad para asegurar el cumplimiento de los estándares de limpieza e higiene."
+     ]
+    ],
+    [
+     "HABILIDADES Y COMPETENCIAS",
+     [
+      "Rigor y atención al detalle en la ejecución de las tareas de limpieza.",
+      "Responsabilidad y compromiso con las normas de higiene y seguridad alimentaria.",
+      "Capacidad para seguir procedimientos y trabajar de forma autónoma.",
+      "Colaboración y comunicación con otros equipos de trabajo."
+     ]
+    ],
+    [
+     "OBJETIVOS DEL PUESTO",
+     [
+      "Garantizar la correcta limpieza y desinfección de las instalaciones y equipos.",
+      "Prevenir riesgos higiénico-sanitarios y contribuir a la seguridad alimentaria.",
+      "Mantener las áreas de trabajo ordenadas, limpias y listas para la producción.",
+      "Cumplir los planes de limpieza y los estándares establecidos por la empresa"
+     ]
+    ]
+   ]
+  },
+  "man": {
+   "titulo": "Técnico/a de Mantenimiento Industrial",
+   "sub": "(Maintenance Technician)",
+   "departamento": "Producción",
+   "sustituto": "Técnico de Mantenimiento",
+   "reporte": "Coordinador de Mantenimiento Industrial",
+   "firmaSustituto": true,
+   "secciones": [
+    [
+     "REQUISITOS DEL PUESTO",
+     [
+      "Formación técnica en Mantenimiento Industrial, Mecánica, Electromecánica, Electricidad o una disciplina relacionada.",
+      "Mínimo 2-3 años de experiencia en mantenimiento industrial, preferentemente en entornos de producción alimentaria.",
+      "Familiaridad con sistemas de mantenimiento preventivo y correctivo."
+     ]
+    ],
+    [
+     "RESPONSABILIDADES",
+     [
+      "Realizar el mantenimiento preventivo y correctivo de la maquinaria y equipos de producción para asegurar su funcionamiento óptimo y minimizar tiempos de inactividad.",
+      "Identificar y diagnosticar problemas mecánicos, eléctricos o electrónicos, proponiendo soluciones rápidas y efectivas.",
+      "Realizar el mantenimiento preventivo y correctivo y reparación de las infraestructuras.",
+      "Mantener y verificar el funcionamiento del PCC al arranque de cada orden de trabajo."
+     ]
+    ],
+    [
+     "HABILIDADES Y COMPETENCIAS",
+     [
+      "Conocimientos mecánicos (electricidad, mecánicos, hidráulicos...)",
+      "Resolución de Problemas Técnicos",
+      "Orientación a la seguridad",
+      "Atención al detalle",
+      "Trabajo en equipo",
+      "Gestión del tiempo y organización",
+      "Habilidades Analíticas y de Resolución de Problemas",
+      "Manejo de carretillas eléctricas."
+     ]
+    ],
+    [
+     "OBJETIVOS DEL PUESTO",
+     [
+      "Reducción de Tiempos de Inactividad",
+      "Mantenimiento Preventivo y Mejora Continua",
+      "Cumplimiento de Normativas de Seguridad",
+      "Gestión de inventarios.",
+      "Resolución de problemas",
+      "Verificación funcionamiento PCC"
+     ]
+    ]
+   ]
+  }
+ },
  "pass": 70,
  "maxTries": 3,
  "areas": [
@@ -33,6 +239,8 @@ window.CURSO = {
   "Bañado",
   "Envasado",
   "Almacén",
+  "Limpieza",
+  "Mantenimiento",
   "Otros"
  ],
  "modules": [
@@ -710,6 +918,196 @@ window.CURSO = {
    ]
   },
   {
+   "kind": "doc",
+   "title": "Descripción de tu puesto: Operario de Producción",
+   "desc": "Lee la descripción de tu puesto de trabajo (DPT). Al firmar la formación, quedará firmada también tu DPT.",
+   "file": "docs/DPT-operario-produccion.pdf",
+   "ref": {
+    "codigo": "F-1_GOB",
+    "rev": "3",
+    "fecha": "11/05/2026"
+   },
+   "areas": [
+    "Chocolatero",
+    "Bañado",
+    "Envasado"
+   ],
+   "noTodas": true,
+   "dpt": "op",
+   "questions": []
+  },
+  {
+   "kind": "doc",
+   "title": "Descripción de tu puesto: Carretillero",
+   "desc": "Lee la descripción de tu puesto de trabajo (DPT). Al firmar la formación, quedará firmada también tu DPT.",
+   "file": "docs/DPT-carretillero.pdf",
+   "ref": {
+    "codigo": "F-1_GOB",
+    "rev": "3",
+    "fecha": "11/05/2026"
+   },
+   "area": "Almacén",
+   "noTodas": true,
+   "dpt": "car",
+   "questions": []
+  },
+  {
+   "kind": "doc",
+   "title": "Descripción de tu puesto: Personal de Limpieza",
+   "desc": "Lee la descripción de tu puesto de trabajo (DPT). Al firmar la formación, quedará firmada también tu DPT.",
+   "file": "docs/DPT-limpieza.pdf",
+   "ref": {
+    "codigo": "F-1_GOB",
+    "rev": "3",
+    "fecha": "11/05/2026"
+   },
+   "area": "Limpieza",
+   "noTodas": true,
+   "dpt": "lim",
+   "questions": []
+  },
+  {
+   "kind": "doc",
+   "title": "Descripción de tu puesto: Técnico/a de Mantenimiento",
+   "desc": "Lee la descripción de tu puesto de trabajo (DPT). Al firmar la formación, quedará firmada también tu DPT.",
+   "file": "docs/DPT-mantenimiento.pdf",
+   "ref": {
+    "codigo": "F-1_GOB",
+    "rev": "3",
+    "fecha": "11/05/2026"
+   },
+   "area": "Mantenimiento",
+   "noTodas": true,
+   "dpt": "man",
+   "questions": []
+  },
+  {
+   "kind": "info",
+   "title": "Descripción de tu puesto de trabajo",
+   "desc": "Tu descripción del puesto de trabajo (DPT) se te entregará en persona para que la leas y la firmes.",
+   "area": "Otros",
+   "info": "La DPT se entregará en persona",
+   "ref": {
+    "codigo": "F-1_GOB",
+    "rev": "3",
+    "fecha": "11/05/2026"
+   },
+   "questions": []
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de información",
+   "desc": "Registro de la información de Prevención de Riesgos Laborales de tu puesto. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/operario-informacion.pdf",
+   "areas": [
+    "Chocolatero",
+    "Bañado",
+    "Envasado"
+   ],
+   "noTodas": true,
+   "prl": "op",
+   "prlDoc": "info",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de entrega de EPIs",
+   "desc": "Tus equipos de protección individual y tus compromisos de uso. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/operario-epis.pdf",
+   "areas": [
+    "Chocolatero",
+    "Bañado",
+    "Envasado"
+   ],
+   "noTodas": true,
+   "prl": "op",
+   "prlDoc": "epis",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de información",
+   "desc": "Registro de la información de Prevención de Riesgos Laborales de tu puesto. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/almacen-informacion.pdf",
+   "area": "Almacén",
+   "noTodas": true,
+   "prl": "alm",
+   "prlDoc": "info",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de entrega de EPIs",
+   "desc": "Tus equipos de protección individual y tus compromisos de uso. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/almacen-epis.pdf",
+   "area": "Almacén",
+   "noTodas": true,
+   "prl": "alm",
+   "prlDoc": "epis",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de información",
+   "desc": "Registro de la información de Prevención de Riesgos Laborales de tu puesto. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/limpieza-informacion.pdf",
+   "area": "Limpieza",
+   "noTodas": true,
+   "prl": "lim",
+   "prlDoc": "info",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de entrega de EPIs",
+   "desc": "Tus equipos de protección individual y tus compromisos de uso. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/limpieza-epis.pdf",
+   "area": "Limpieza",
+   "noTodas": true,
+   "prl": "lim",
+   "prlDoc": "epis",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de información",
+   "desc": "Registro de la información de Prevención de Riesgos Laborales de tu puesto. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/mantenimiento-informacion.pdf",
+   "area": "Mantenimiento",
+   "noTodas": true,
+   "prl": "man",
+   "prlDoc": "info",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "doc",
+   "title": "PRL: registro de entrega de EPIs",
+   "desc": "Tus equipos de protección individual y tus compromisos de uso. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
+   "file": "docs/prl/mantenimiento-epis.pdf",
+   "area": "Mantenimiento",
+   "noTodas": true,
+   "prl": "man",
+   "prlDoc": "epis",
+   "questions": [],
+   "block": "prl"
+  },
+  {
+   "kind": "info",
+   "title": "Documentación de PRL",
+   "desc": "Tus registros de Prevención de Riesgos Laborales (información del puesto y entrega de EPIs) se te entregarán en persona para que los firmes.",
+   "area": "Otros",
+   "info": "Se entregará en persona",
+   "questions": [],
+   "block": "prl"
+  },
+  {
    "kind": "video",
    "title": "IT del puesto: chocolatero (IT-18)",
    "desc": "Fundición de coberturas, identificación, registro y traslado de tanques.",
@@ -888,7 +1286,97 @@ window.CURSO = {
      "ans": 0
     }
    ]
+  },
+  {
+   "kind": "video",
+   "title": "IT del puesto: mantenimiento (PL-MAN)",
+   "desc": "Cómo registrar incidencias en FMINCI, gestionar las órdenes de trabajo, liberar los equipos y las buenas prácticas de mantenimiento.",
+   "file": "videos/it-mantenimiento.mp4",
+   "ref": {
+    "codigo": "PL-MAN",
+    "rev": "5",
+    "fecha": "17/07/2026"
+   },
+   "area": "Mantenimiento",
+   "questions": [
+    {
+     "q": "Detectas una avería en una máquina. ¿Cómo la comunicas?",
+     "opts": [
+      "Se lo dices de palabra a un compañero",
+      "Registrando una incidencia en FMINCI, desde el ordenador, el móvil o la tablet",
+      "Dejando una nota en la máquina",
+      "Esperando a la próxima revisión preventiva"
+     ],
+     "ans": 1
+    },
+    {
+     "q": "¿Qué está prohibido usar en reparaciones en zonas de producto?",
+     "opts": [
+      "Bridas metal detectables",
+      "Acero inoxidable",
+      "Cinta adhesiva, cartón, alambre o madera",
+      "Repuestos autorizados por Calidad"
+     ],
+     "ans": 2
+    },
+    {
+     "q": "Tras una intervención, ¿cuándo puede volver a producir el equipo?",
+     "opts": [
+      "En cuanto el técnico termina la reparación",
+      "Cuando el técnico ha recogido y limpiado, y otra persona autorizada ha validado la OT in situ en FMINCI",
+      "Al día siguiente",
+      "Cuando lo decida el operario de la línea"
+     ],
+     "ans": 1
+    }
+   ]
   }
  ],
- "areaTodas": "Otros"
+ "areaTodas": "Otros",
+ "prl": {
+  "op": {
+   "nombre": "Operario",
+   "rows": [
+    310.3,
+    335.1,
+    359.9,
+    384.7,
+    409.5
+   ],
+   "f": "operario"
+  },
+  "alm": {
+   "nombre": "Mozo de almacén",
+   "rows": [
+    310.3,
+    345.5,
+    370.3,
+    395.1
+   ],
+   "f": "almacen"
+  },
+  "lim": {
+   "nombre": "Personal de limpieza",
+   "rows": [
+    310.3,
+    335.1,
+    359.9,
+    384.7
+   ],
+   "f": "limpieza"
+  },
+  "man": {
+   "nombre": "Técnico de mantenimiento",
+   "rows": [
+    310.3,
+    335.1,
+    359.9,
+    384.7,
+    409.5,
+    434.3
+   ],
+   "f": "mantenimiento"
+  }
+ },
+ "prlDeclaracion": "Declaro que he leído los registros de Prevención de Riesgos Laborales de mi puesto (información y entrega de EPIs) y que me comprometo a cumplir lo que en ellos se indica."
 };

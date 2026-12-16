@@ -74,3 +74,4 @@ td button{min-height:36px;padding:0 10px;font-size:14px}
 .how{margin:6px 0 14px;padding-left:20px}.how li{margin:6px 0;line-height:1.45}
 .ref{margin:-6px 0 12px;font-size:13px;color:var(--mut,#8a6f66)}
 .warn{background:#FFF4E0;border-left:4px solid #E89B2C;padding:10px 12px;border-radius:8px;color:#6b3f00;margin:10px 0}
+.prlbox{margin-top:24px;padding:16px 18px;border:2px solid var(--line);border-radius:16px;background:var(--soft)}.prlbox h3{margin-top:0}

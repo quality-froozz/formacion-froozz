@@ -9,6 +9,9 @@ const plusMonth=ts=>{const d=new Date(ts);d.setMonth(d.getMonth()+1);return d.ge
 // Si aprueba con más intentos del umbral, tiene que repetir esa formación en 1 mes.
 const repetir=m=>m&&m.passed&&m.tries>MAXT?(m.repetir||plusMonth(m.at||Date.now())):null;
 const day=ts=>ts?new Date(ts).toLocaleDateString('es-ES'):'';
+// ¿Le toca este contenido a esta área? (areas: varias áreas; noTodas: no lo ve «Otros»)
+const forArea=(m,area,C)=>{const L=m.areas||(m.area?[m.area]:null);if(!L)return true;if(L.includes(area))return true;return !m.noTodas&&!!(C&&C.areaTodas)&&area===C.areaTodas};
+const dptFor=(area,C)=>((C&&C.modules)||[]).find(m=>m.dpt&&forArea(m,area,C)&&C.dpt&&C.dpt[m.dpt]);
 const refTxt=r=>r&&r.codigo?`${r.codigo} · Rev. ${r.rev} · ${r.fecha}`:'';
 // Intentos de un test: los nuevos guardan hist; los antiguos solo primero y último.
 function attempts(m){if(m.hist&&m.hist.length)return m.hist;const a=[];if(m.first&&m.tries>1)a.push({n:1,answers:m.first,pct:null,at:null});if(m.answers)a.push({n:m.tries||1,answers:m.answers,pct:m.pct,at:m.at});return a}
@@ -60,15 +63,15 @@ function certHTML(rows,C,base){
   const CMt=t=>(C.modules||[]).find(m=>m.title===t),docOf=(r,t)=>{const m=r.mods[t],h=m&&m.hist&&m.hist[m.hist.length-1];return (h&&h.ref)||(r.refs||{})[t]||refTxt((CMt(t)||{}).ref)};
   const decl=C.declaracion||'';
   const page=r=>{
-    const M=C.modules.filter(m=>!m.area||m.area===r.area||(C.areaTodas&&r.area===C.areaTodas));
+    const M=C.modules.filter(m=>forArea(m,r.area,C)&&!m.block);
     const tr=M.map(m=>{const q=(m.questions||[]).length,x=r.mods[m.title];
-      if(!q)return `<tr><td>${esc(m.title)}${(()=>{const d=esc((r.refs||{})[m.title]||refTxt(m.ref))||'—';return ` <span class="d">${d&&d!=="—"?`(${d})`:"&nbsp;"}</span>`})()}</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td><span class="ok">Completado</span></td></tr>`;
+      if(!q)return `<tr><td>${esc(m.title)}${(()=>{const d=esc((r.refs||{})[m.title]||refTxt(m.ref))||'—';return ` <span class="d">${d&&d!=="—"?`(${d})`:"&nbsp;"}</span>`})()}</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td>${m.kind==='info'?`<span class="no lr" style="background:#FFF4E0;color:#6b3f00">${esc(m.info||'Pendiente')}</span>`:m.kind==='doc'?'<span class="ok lr">He leído y entendido el documento</span>':'<span class="ok">Completado</span>'}</td></tr>`;
       if(!x)return `<tr><td>${esc(m.title)}${(()=>{const d=esc(refTxt(m.ref));return ` <span class="d">${d&&d!=="—"?`(${d})`:"&nbsp;"}</span>`})()}</td><td class="c">—</td><td class="c">0</td><td class="c">—</td><td><span class="no">Pendiente</span></td></tr>`;
       const rp=repetir(x);return `<tr><td>${esc(m.title)}${(()=>{const d=esc(docOf(r,m.title));return ` <span class="d">${d&&d!=="—"?`(${d})`:"&nbsp;"}</span>`})()}</td><td class="c"><b>${x.pct} %</b></td><td class="c">${x.tries}</td><td class="c">${attempts(x).map(a=>a.pct==null?'?':a.pct+'%').join(' → ')}</td><td><span class="${x.passed?'ok':'no'}">${x.passed?'Aprobado':'Pendiente'}</span>${rp?`<br><span class="rp">Repetir antes del ${day(rp)}</span>`:''}</td></tr>`}).join('');
     const T=Object.values(r.mods),ap=T.filter(m=>m.passed).length;
-    return `<section class="page">
+    return `<section class="page${M.length>11?' cmp':''}${M.length>14?' cmp2':''}">
     <table class="hd"><tr><td class="hl" rowspan="4"><img src="${base}img/logo.png" alt="Froozz"></td><td class="ht" rowspan="4">Registro de formación de bienvenida</td><td class="hc">Código: ${esc((C.registro||{}).codigo||'')}</td></tr><tr><td class="hc">Revisión: ${esc((C.registro||{}).rev||'')}</td></tr><tr><td class="hc">Fecha rev: ${esc((C.registro||{}).fecha||'')}</td></tr><tr><td class="hc">Página 1 de 1</td></tr></table>
-    <div class="grid"><div><span>Nombre y apellidos</span><b>${esc(r.name)}</b></div><div><span>Área / puesto</span><b>${esc(r.area||'')}</b></div>
+    <div class="grid"><div><span>Nombre y apellidos${r.dni?' · DNI':''}</span><b>${esc(r.name)}${r.dni?' · '+esc(r.dni):''}</b></div><div><span>Área / puesto</span><b>${esc(r.area||'')}</b></div>
     <div><span>Inicio de la formación</span><b>${esc(fmt(r.started))}</b></div><div><span>Fin y firma</span><b>${esc(fmt(r.firmado))||'Sin firmar'}</b></div>
     <div><span>Resultado</span><b class="${r.status==='Aprobado'?'okt':'not'}">${esc(r.status)}</b></div><div><span>Tests aprobados</span><b>${ap} de ${T.length} · nota global ${esc(r.pct)} %</b></div></div>
     <table><thead><tr><th style="width:46%">Formación</th><th class="c">Nota final</th><th class="c">Intentos</th><th class="c">Nota por intento</th><th>Resultado</th></tr></thead><tbody>${tr}</tbody></table>
@@ -84,13 +87,36 @@ function certHTML(rows,C,base){
   .hd{width:100%;border-collapse:collapse;margin:0 0 4px}.hd td{border:1.2px solid #3B2625;color:#3B2625;padding:3px 8px;background:#fff}.hl{width:24%;text-align:center}.hl img{height:42px;display:block;margin:4px auto}.ht{text-align:center;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px}.hc{width:1%;white-space:nowrap;font-size:11.5px;padding:3px 12px!important}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:14px 0}.grid div{border-bottom:1px solid #eadfd8;padding:4px 0}.grid span{display:block;font-size:10.5px;color:#8a6f66}.grid b{font-size:13.5px}.okt{color:#2e7d32}.not{color:#b3261e}
   table{width:100%;border-collapse:collapse;margin:6px 0}th{background:#3B2625;color:#fff;text-align:left;font-size:11px;padding:6px}td{border-bottom:1px solid #eadfd8;padding:5px 6px}.d{display:block;font-style:italic;font-size:9.5px;color:#8a6f66;white-space:nowrap;margin-top:1px}.c{text-align:center}
-  .rp{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:700;color:#a15c00}.ok,.no{white-space:nowrap;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}.ok{background:#E3F2E1;color:#2e7d32}.no{background:#FBDAD6;color:#9C1C0E}
+  .rp{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:700;color:#a15c00}.lr{white-space:normal!important;display:inline-block;line-height:1.25}.ok,.no{white-space:nowrap;font-size:11px;font-weight:700;padding:2px 8px;border-radius:9px}.ok{background:#E3F2E1;color:#2e7d32}.no{background:#FBDAD6;color:#9C1C0E}
   .note{font-size:10.5px;color:#8a6f66;margin:6px 0 12px}.decl{background:#FBF6F2;border-left:4px solid #E63A26;padding:10px 12px;font-style:italic}
   .sigs{display:flex;gap:28px;margin-top:18px}.sigs>div{flex:1}.sb{height:80px;display:flex;align-items:flex-end}.sb img{max-height:78px;max-width:100%}.val p{margin:0;font-size:13px;line-height:1.35}.sigs .vk{border-top:0;padding-top:0;margin:0;display:block;font-size:10.5px;color:#8a6f66;text-transform:uppercase;letter-spacing:.05em}.sigs span{display:block;border-top:1px solid #3B2625;padding-top:5px;font-size:11.5px}small{color:#8a6f66}
-  footer{margin-top:16px;font-size:10px;color:#a08b83;text-align:right}
+  .cmp td{padding:2px 6px}.cmp .grid{margin:8px 0;gap:4px 18px}.cmp .grid div{padding:2px 0}.cmp .sb{height:58px}.cmp .sigs{margin-top:10px}.cmp .note{margin:4px 0 8px}.cmp .decl{padding:7px 12px}.cmp footer{margin-top:8px}.cmp2{font-size:11.5px}.cmp2 td{padding:1px 6px}.cmp2 .d{font-size:8.5px}.cmp2 th{padding:4px 6px}.cmp2 .sb{height:48px}.cmp2 .grid b{font-size:12.5px}.cmp2 .hd .hl img{height:34px}footer{margin-top:16px;font-size:10px;color:#a08b83;text-align:right}
   @media print{.bar{display:none}.page{margin:0 auto}}</style></head><body>
   <div class="bar"><button onclick="print()">Imprimir o guardar en PDF</button><span>${rows.length} ${rows.length===1?'certificado':'certificados'} · uno por página</span></div>
   ${rows.map(page).join('')}</body></html>`;
 }
-return {esc,fmt,MAXT,passPct,totals,analysis,workbook,attempts,refTxt,certHTML,repetir,plusMonth,day};
+// ---- DPT rellenada con nombre, firma y fecha ----
+function dptHTML(rows,C,base){
+  const page=r=>{const m=dptFor(r.area,C);if(!m)return '';const d=C.dpt[m.dpt],R=m.ref||{},L=(t,v)=>`<tr><th>${t}</th><td colspan="2">${v}</td></tr>`;
+    const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    return `<section class="page"><table class="hd"><tr><td class="hl" rowspan="4"><img src="${base}img/logo.png" alt="Froozz"></td><td class="ht" rowspan="4"><b>FORMATO</b><br><i>Descripción del Puesto de Trabajo</i></td><td class="hc">Código: ${esc(R.codigo||'')}</td></tr><tr><td class="hc">Revisión: ${esc(R.rev||'')}</td></tr><tr><td class="hc">Fecha rev: ${esc(R.fecha||'')}</td></tr><tr><td class="hc">Página 1 de 1</td></tr></table>
+    <table class="dp"><tr class="t"><th>TÍTULO DEL PUESTO</th><td colspan="2"><b>${esc(d.titulo)}</b><br><b>${esc(d.sub||'')}</b></td></tr>
+    ${L('DEPARTAMENTO / ÁREA',esc(d.departamento))}${L('SUSTITUTO EN CASO DE AUSENCIA',esc(d.sustituto))}${L('REPORTE JERÁRQUICO',esc(d.reporte))}
+    ${d.secciones.map(([t,a])=>`<tr><th>${esc(t)}</th><td colspan="2" class="l">${ul(a)}</td></tr>`).join('')}
+    <tr class="t"><th>NOMBRE TRABAJADOR</th><th>FIRMA TRABAJADOR</th><th>FECHA</th></tr>
+    <tr class="f"><td>${esc(r.name)}</td><td class="c">${r.firma?`<img src="${esc(r.firma)}" alt="Firma">`:''}</td><td class="c">${esc(day(r.firmado))}</td></tr>
+    ${d.firmaSustituto?'<tr class="t"><th>NOMBRE SUSTITUTO</th><th>FIRMA SUSTITUTO</th><th>FECHA</th></tr><tr class="f sub"><td colspan="3"><i>Otra persona que ocupe su misma posición</i></td></tr>':''}
+    <tr class="t"><th>SELLO EMPRESA</th><td colspan="2" class="s"><b>FROOZZ GROUP, S.L.</b></td></tr></table>
+    <p class="ft">Firmada electrónicamente por la persona trabajadora al completar la formación de bienvenida (${esc(fmt(r.firmado))}).</p></section>`};
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Descripción del puesto de trabajo</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet"><style>
+  @page{size:A4;margin:12mm}*{box-sizing:border-box}body{font-family:'DM Sans',Arial,sans-serif;color:#3B2625;margin:0;font-size:11px}
+  .bar{position:sticky;top:0;background:#FBF6F2;border-bottom:1px solid #e8d9cf;padding:10px 16px;display:flex;gap:12px;align-items:center}.bar button{background:#E63A26;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+  .page{max-width:186mm;margin:18px auto;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto}
+  table{width:100%;border-collapse:collapse}.hd{margin-bottom:10px}.hd td{border:1.2px solid #3B2625;padding:3px 8px}.hl{width:24%;text-align:center}.hl img{height:40px;display:block;margin:4px auto}.ht{text-align:center;font-size:13px}.hc{width:1%;white-space:nowrap;padding:3px 12px!important}
+  .dp th,.dp td{border:1.2px solid #3B2625;padding:6px 8px;vertical-align:middle}.dp th{width:26%;background:#EDE7E3;text-align:center;font-size:10.5px}.dp tr.t th,.dp tr.t td{background:#FCE4CC;text-align:center}.dp tr.t td{font-size:12px}
+  .dp td{text-align:center}.dp td.l{text-align:left}.dp ul{margin:0;padding-left:16px}.dp li{margin:1px 0}.dp tr.f td{height:62px}.dp tr.f img{max-height:56px;max-width:100%}.dp tr.sub td{height:38px}.dp td.s{height:46px;background:#fff!important}
+  .ft{font-size:9.5px;color:#8a6f66;margin-top:8px}@media print{.bar{display:none}.page{margin:0 auto}}</style></head><body>
+  <div class="bar"><button onclick="print()">Imprimir o guardar en PDF</button><span>${rows.length} ${rows.length===1?'DPT':'DPTs'} · una por página</span></div>${rows.map(page).join('')}</body></html>`;
+}
+return {esc,fmt,MAXT,passPct,totals,analysis,workbook,attempts,refTxt,certHTML,repetir,plusMonth,day,forArea,dptFor,dptHTML};
 })();

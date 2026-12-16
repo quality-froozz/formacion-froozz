@@ -23,7 +23,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem('fx-'+k))}catch(_){r
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 const S={view:'welcome',name:ls.get('name')||'',area:ls.get('area')||'',step:0,watched:{},answers:{},rec:ls.get('rec'),last:null,saved:''};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
-const forMe=x=>!x.area||x.area===S.area, mods=()=>C.modules.filter(forMe);
+const forMe=x=>!x.area||x.area===S.area||(!!C.areaTodas&&S.area===C.areaTodas), mods=()=>C.modules.filter(forMe);
 const QS=m=>(m?.questions||[]).filter(q=>q&&q.q&&q.opts?.length>1), testMods=()=>mods().filter(m=>QS(m).length);
 const closed=r=>r&&(r.passed||r.tries>=MAXT);
 const rail=cur=>{const n=mods().length;let h='';for(let i=0;i<n;i++){const r=S.rec?.mods?.[mods()[i].title];h+=`<li class="${i===cur?'cur':closed(r)||(i<cur&&!QS(mods()[i]).length)?'done':''}"></li>`}return `<ol class="rail" aria-label="Paso ${cur+1} de ${n}">${h}</ol>`};
@@ -32,13 +32,14 @@ const ring=(p,ok)=>{const L=2*Math.PI*52;return `<svg class="ring" viewBox="0 0 
 const V={
 welcome(){
   const m=S.rec,going=m&&!m.done;
-  return `<h2>Te damos la bienvenida</h2><p class="mut">${esc(C.intro)}</p>
-  <label>¿En qué área vas a trabajar?</label><div class="row" style="margin-top:4px">${C.areas.map(a=>`<button data-area="${esc(a)}" class="${S.area===a?'pri':''}" aria-pressed="${S.area===a}">${esc(a)}</button>`).join('')}</div>${S.area?'':'<p class="mut small">Elige tu área para ver tu formación completa.</p>'}
+  const I=[].concat(C.intro||[]),H=C.comoFunciona||[];
+  return `<h2>${esc(C.bienvenida||'Te damos la bienvenida')}</h2>${I.map(t=>`<p>${esc(t)}</p>`).join('')}${H.length?`<h3 style="margin-top:18px">¿Cómo funciona la formación?</h3><ul class="how">${H.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  <label>¿En qué área vas a trabajar?</label><div class="row" style="margin-top:4px">${C.areas.map(a=>`<button data-area="${esc(a)}" class="${S.area===a?'pri':''}" aria-pressed="${S.area===a}">${esc(a)}</button>`).join('')}</div>${S.area?'':'<p class="mut small">Elige tu área para ver tu formación completa.</p>'}${C.areaTodas?`<p class="mut small">Elige «${esc(C.areaTodas)}» si no trabajas en un puesto de línea (coordinación, calidad, mantenimiento…): verás las instrucciones de todos los puestos.</p>`:''}
   <ol class="steps">${mods().map((x,i)=>{const n=QS(x).length;return `<li><b>${i+1}</b><span>${esc(x.title)} <span class="mut small">· ${x.kind==='doc'?'lectura':'vídeo'}${n?` + test de ${n} preguntas`:''}${x.area?' · '+esc(x.area):''}</span></span></li>`}).join('')}</ol>
-  <p class="mut small">Cada test se aprueba con un ${passPct()}% y tienes ${MAXT} intentos.</p>
+  ${H.length?'':`<p class="mut small">Cada test se aprueba con un ${passPct()}% y tienes ${MAXT} intentos.</p>`}
   ${m?`<p>${going?'Tienes la formación a medias':'Ya completaste la formación'} · <span class="mut small">${esc(fmt(m.at))}</span></p>`:''}
-  <label for="nm">Tu nombre y apellidos</label><input type="text" id="nm" autocomplete="name" value="${esc(S.name)}" placeholder="Ej.: Lucía Martín Ruiz">
-  <div class="row"><button class="pri" data-act="start">${going?'Continuar donde lo dejé':m?'Repetir la formación':'Empezar'}</button>${going?'<button data-act="restart">Empezar de nuevo</button>':''}</div>`;
+  ${m&&m.done?'':`<label for="nm">Tu nombre y apellidos</label><input type="text" id="nm" autocomplete="name" value="${esc(S.name)}" placeholder="Ej.: Lucía Martín Ruiz">`}
+  <div class="row">${m&&m.done?'<button class="pri" data-act="seeres">Ver mi resultado</button>':`<button class="pri" data-act="start">${going?'Continuar donde lo dejé':'Empezar'}</button>${going?'<button data-act="restart">Empezar de nuevo</button>':''}`}</div>`;
 },
 video(){
   const x=mods()[S.step],last=S.step===mods().length-1,doc=x.kind==='doc',src=esc(x.file||''),r=S.rec.mods[x.title],c=closed(r),ok=S.watched[S.step]||c||!x.file;
@@ -63,30 +64,50 @@ mres(){
   ${wrong.length?`<h3 style="margin-top:22px;font-size:19px">${r.passed||out?'Repasa lo que fallaste':'Preguntas que debes repasar'}</h3><ul>${wrong.map(v=>`<li>${esc(v.q)}${r.passed||out?`<br><span class="ok-t small">Respuesta correcta: ${esc(v.correct)}</span>`:''}</li>`).join('')}</ul>`:''}
   <div class="row">${S.saved.startsWith('No se')?'<button data-act="resave">Reintentar guardar</button>':''}${!r.passed&&!out?`<button data-act="rewatch">Volver a ${x.kind==='doc'?'leer el documento':'ver el vídeo'}</button><span class="sp"></span><button class="pri" data-act="retry">Repetir el test</button>`:`<span class="sp"></span><button class="pri" data-act="after">${last?'Ver mi resultado':'Siguiente paso'}</button>`}</div>`;
 },
+sign(){
+  const d=C.declaracion||'Declaro que he realizado la formación de bienvenida de Froozz, que he visto todos sus contenidos y que he entendido las normas que se explican.';
+  return `${rail(mods().length)}<p class="kick">Último paso · Firma</p><h2>Firma tu formación</h2>
+  <p>${esc(d)}</p><p class="mut small">${esc(S.rec.name)}${S.rec.area?' · '+esc(S.rec.area):''} · ${esc(new Date().toLocaleDateString('es-ES'))}</p>
+  <label>Firma aquí con el dedo o con el ratón</label><div class="sigbox"><canvas id="sig" aria-label="Recuadro para firmar"></canvas><span class="sigline"></span></div>
+  <div class="row"><button data-act="sigclear">Borrar firma</button><span class="sp"></span><button class="pri" data-act="sign">Firmar y terminar</button></div>`;
+},
 result(){
   const rec=S.rec,t=totals(rec.mods);
   return `<div class="res">${ring(t.pct,rec.passed)}<div><h2>${rec.passed?'¡Enhorabuena, has completado la formación!':'Formación terminada'}</h2><p>Has aprobado <strong>${t.passedTests} de ${testMods().length}</strong> tests y acertado ${t.score} de ${t.total} preguntas.</p>${rec.passed?'':'<p class="mut">Tu responsable verá los tests pendientes y los repasará contigo.</p>'}<p class="mut small" id="sv">${esc(S.saved)}</p></div></div>
+  ${rec.firma?`<div class="signed"><img src="${esc(rec.firma)}" alt="Tu firma"><span class="mut small">Firmado el ${esc(fmt(rec.firmado))}</span></div>`:''}
   <table style="margin-top:18px"><thead><tr><th>Test</th><th class="n">Nota</th><th class="n">Intentos</th><th>Resultado</th></tr></thead><tbody>${testMods().map(m=>{const r=rec.mods[m.title];return `<tr><td>${esc(m.title)}</td><td class="n">${r?r.pct+'%':'—'}</td><td class="n">${r?r.tries:0}</td><td>${r?`<span class="pill ${r.passed?'ok':'no'}">${r.passed?'Aprobado':'No aprobado'}</span>`:''}</td></tr>`}).join('')}</tbody></table>
   <div class="row">${S.saved.startsWith('No se')?'<button data-act="resave">Reintentar guardar</button>':''}<span class="sp"></span><button data-act="home">Volver al inicio</button></div>`;
 }};
 
 function render(){
   $('#ttl').textContent=C.title;app.innerHTML=V[S.view]();
-  const v=$('#vid');
+  const v=$('#vid');if($('#sig'))pad($('#sig'));
   if(v){v.addEventListener('error',()=>{done();const n=document.createElement('div');n.className='novid';n.innerHTML='Este vídeo aún no está disponible.<br>Puedes continuar.';v.replaceWith(n)});let max=0;v.addEventListener('timeupdate',()=>{max=Math.max(max,v.currentTime);if(v.duration&&max/v.duration>.95)done()});v.addEventListener('ended',done)}
 }
+let inked=false;
+function pad(c){
+  inked=false;const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;
+  const g=c.getContext('2d');g.scale(k,k);g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#3B2625';
+  let on=false,lx=0,ly=0;const P=e=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  c.addEventListener('pointerdown',e=>{on=true;c.setPointerCapture(e.pointerId);[lx,ly]=P(e);g.beginPath();g.arc(lx,ly,1.2,0,7);g.fillStyle='#3B2625';g.fill();inked=true;e.preventDefault()});
+  c.addEventListener('pointermove',e=>{if(!on)return;const [x,y]=P(e);g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();lx=x;ly=y;inked=true;e.preventDefault()});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>c.addEventListener(t,()=>{on=false}));
+}
+function sigData(c){const o=document.createElement('canvas'),w=500,h=Math.round(500*c.height/c.width);o.width=w;o.height=h;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(c,0,0,w,h);return o.toDataURL('image/jpeg',0.8)}
 function done(){if(S.watched[S.step])return;S.watched[S.step]=true;const b=$('#nx');if(b)b.disabled=false;const h=$('#hint');if(h)h.textContent=''}
 const go=v=>{S.view=v;render();window.scrollTo({top:0,behavior:'smooth'})};
 
 function newRec(){return {id:uuid(),token:uuid(),name:S.name,area:S.area,started:Date.now(),at:Date.now(),done:false,passed:false,mods:{}}}
 function nextStep(){if(S.step<mods().length-1){S.step++;go('video')}else finish()}
-function finish(){S.rec.done=true;S.rec.passed=testMods().every(m=>S.rec.mods[m.title]?.passed);S.rec.at=Date.now();S.saved='Guardando…';go('result');save()}
+function finish(){go('sign')}
+function sign(){const c=$('#sig');if(!inked)return toast('Firma en el recuadro para terminar');S.rec.firma=sigData(c);S.rec.firmado=Date.now();S.rec.done=true;S.rec.passed=testMods().every(m=>S.rec.mods[m.title]?.passed);S.rec.at=Date.now();S.saved='Guardando…';go('result');save()}
 function submit(){
   const x=mods()[S.step],Q=QS(x);
   if(Q.some((_,i)=>S.answers[i]===undefined))return toast('Responde todas las preguntas antes de enviar');
   const ans=Q.map((q,i)=>({q:q.q,given:q.opts[S.answers[i]]??'',correct:q.opts[+q.ans]??'',ok:+S.answers[i]===+q.ans}));
   const score=ans.filter(a=>a.ok).length,pct=Math.round(score/Q.length*100),prev=S.rec.mods[x.title];
-  S.rec.mods[x.title]={score,total:Q.length,pct,passed:pct>=passPct(),tries:(prev?.tries||0)+1,answers:ans,first:prev?.first||ans,at:Date.now()};
+  const n=(prev?.tries||0)+1,hist=(prev?.hist||[]).concat([{n,pct,score,at:Date.now(),answers:ans.map(a=>({q:a.q,given:a.given,correct:a.correct,ok:a.ok}))}]);
+  S.rec.mods[x.title]={score,total:Q.length,pct,passed:pct>=passPct(),tries:n,hist,at:Date.now()};
   S.rec.at=Date.now();S.last=ans;S.saved='Guardando tu nota…';go('mres');save();
 }
 async function save(){
@@ -95,7 +116,7 @@ async function save(){
   try{
     if(!window.SUPABASE_KEY||SUPABASE_KEY.startsWith('PEGAR'))throw new Error('sin clave');
     const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/guardar_resultado',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},
-      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started}})});
+      body:JSON.stringify({p_id:r.id,p_token:r.token,p_nombre:r.name,p_area:r.area,p_estado:estado,p_nota:t.pct,p_aciertos:t.score,p_preguntas:t.total,p_aprobado:!!r.passed,p_terminado:!!r.done,p_datos:{mods:r.mods,started:r.started,firma:r.firma||null,firmado:r.firmado||null}})});
     if(!res.ok)throw new Error(res.status);
     S.saved='Tu nota se ha guardado y tu responsable ya puede verla.';
   }catch(e){S.saved='No se pudo guardar tu nota. Comprueba tu conexión y pulsa «Reintentar guardar».'}
@@ -118,6 +139,9 @@ app.addEventListener('click',e=>{
   if(a==='after')nextStep();
   if(a==='resave'){S.saved='Guardando…';render();save()}
   if(a==='home')go('welcome');
+  if(a==='seeres'){S.saved='';go('result')}
+  if(a==='sigclear')pad($('#sig'));
+  if(a==='sign')sign();
 });
 app.addEventListener('change',e=>{
   const t=e.target;

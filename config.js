@@ -5,14 +5,28 @@ window.SUPABASE_KEY = 'sb_publishable_ToJI9YU2MvLfGZWsphGR_w_6CCT1zOW';
 window.RESPONSABLE = 'celia.peris@itfruit.com';
 window.CURSO = {
  "title": "Formación de bienvenida Froozz",
- "intro": "En Froozz elaboramos fruta congelada recubierta de chocolate, y la calidad y la seguridad alimentaria dependen de cada persona. Completa estos pasos en orden: algunos son lecturas y otros vídeos cortos. Después de cada uno harás un test corto y tus notas se guardarán automáticamente.",
+ "bienvenida": "Nos alegra darte la bienvenida a nuestro equipo",
+ "intro": [
+  "En FROOZZ GROUP, S.L. nos dedicamos a elaborar fruta congelada bañada en chocolate. Para nosotros, lo más importante es ofrecer productos de calidad y garantizar siempre su seguridad alimentaria.",
+  "Para conseguirlo, todo empieza por las personas que formamos parte de la empresa. Por eso, antes de incorporarte a tu puesto de trabajo, es importante que conozcas nuestros procesos, normas y buenas prácticas.",
+  "A través de esta formación aprenderás todo lo necesario para trabajar de forma segura, responsable y siguiendo los estándares de calidad de FROOZZ GROUP, S.L."
+ ],
+ "comoFunciona": [
+  "Sigue los pasos en orden. Encontrarás vídeos cortos y lecturas. Después de la mayoría de los contenidos tendrás que realizar un pequeño test.",
+  "Cada test se aprueba con un mínimo del 70 % y dispones de 3 intentos. Si no lo consigues, podrás volver a visualizar el vídeo antes de intentarlo de nuevo.",
+  "Puedes parar cuando quieras. Tu progreso se guarda en este móvil u ordenador. Para retomarlo otro día, debes acceder desde el mismo dispositivo y el mismo navegador, sin utilizar el modo incógnito.",
+  "Si accedes desde otro dispositivo, tendrás que empezar la formación de nuevo.",
+  "Al terminar, deberás firmar con el dedo para confirmar que has realizado la formación. Tus resultados y tu firma llegarán directamente a tu responsable."
+ ],
+ "declaracion": "Declaro que he realizado la formación de bienvenida de FROOZZ GROUP, S.L., que he visto todos sus contenidos y que he entendido las normas que se explican.",
  "pass": 70,
  "maxTries": 3,
  "areas": [
   "Chocolatero",
   "Bañado",
   "Envasado",
-  "Almacén"
+  "Almacén",
+  "Otros"
  ],
  "modules": [
   {
@@ -29,38 +43,7 @@ window.CURSO = {
    "desc": "Lee con atención nuestra política de calidad, seguridad alimentaria, legalidad, autenticidad y sostenibilidad.",
    "file": "docs/politica-corporativa.pdf",
    "area": "",
-   "questions": [
-    {
-     "q": "¿Qué sistema usa Froozz para identificar, evaluar y controlar los riesgos para la inocuidad de sus productos?",
-     "opts": [
-      "ISO 14001",
-      "APPCC (Análisis de Peligros y Puntos Críticos de Control)",
-      "Lean manufacturing",
-      "Kanban"
-     ],
-     "ans": 1
-    },
-    {
-     "q": "Según la política corporativa, ¿qué busca el principio de autenticidad?",
-     "opts": [
-      "Reducir costes de producción",
-      "Aumentar las ventas",
-      "Prevenir el fraude alimentario y garantizar la confianza en la calidad y procedencia de los productos",
-      "Cambiar de proveedores cada año"
-     ],
-     "ans": 2
-    },
-    {
-     "q": "¿Quién asume y lidera el compromiso de proteger la salud y seguridad de los empleados y el medio ambiente?",
-     "opts": [
-      "La Dirección, a través del Departamento de Calidad",
-      "Los clientes",
-      "Los proveedores",
-      "Nadie en concreto"
-     ],
-     "ans": 0
-    }
-   ]
+   "questions": []
   },
   {
    "kind": "video",
@@ -80,14 +63,14 @@ window.CURSO = {
      "ans": 2
     },
     {
-     "q": "¿Qué reglamento europeo regula la cultura de seguridad alimentaria?",
+     "q": "Ves a un compañero saltarse el lavado de manos antes de entrar en la sala. ¿Qué haces?",
      "opts": [
-      "Reglamento (UE) Nº 382/2021",
-      "Reglamento (UE) 2016/679 (protección de datos)",
-      "Reglamento (UE) 1169/2011",
-      "Ninguno, es voluntaria"
+      "No dices nada, no es asunto tuyo",
+      "Se lo recuerdas con respeto y, si sigue, avisas a tu responsable",
+      "Lo comentas con otros compañeros en el descanso",
+      "Esperas a que lo vea Calidad en la próxima auditoría"
      ],
-     "ans": 0
+     "ans": 1
     },
     {
      "q": "Si detectas una incidencia, una duda o un comportamiento inseguro, ¿qué se espera de ti?",
@@ -139,22 +122,22 @@ window.CURSO = {
      "ans": 0
     },
     {
-     "q": "¿Por qué es imprescindible secarse bien las manos después de lavarlas?",
+     "q": "Vienes de sacar la basura y vuelves a la línea. ¿Qué haces con los guantes?",
      "opts": [
-      "Porque la humedad puede afectar a la calidad del chocolate",
-      "Para ahorrar jabón",
-      "Porque lo pide el cliente",
-      "No es necesario secarlas"
+      "Sigues con los mismos si no se ven sucios",
+      "Te los cambias: hay que cambiarlos siempre después de tareas no alimentarias (limpieza, residuos u oficina)",
+      "Los lavas con agua",
+      "Te quitas los guantes y sigues sin ellos"
      ],
-     "ans": 0
+     "ans": 1
     },
     {
-     "q": "Aunque no estén sucios ni rotos, ¿cada cuánto hay que cambiar los guantes de nitrilo?",
+     "q": "Tienes que dejar un momento la carpeta de registros mientras trabajas. ¿Dónde la apoyas?",
      "opts": [
-      "Una vez por turno",
-      "Cada 4 horas",
-      "Cada 90 minutos de uso continuo",
-      "Solo cuando se rompen"
+      "Encima de la máquina, que está a mano",
+      "En el suelo, junto a la línea",
+      "En una mesa o soporte, nunca sobre la maquinaria",
+      "Sobre las cajas de producto"
      ],
      "ans": 2
     },
@@ -177,6 +160,56 @@ window.CURSO = {
       "Para la merma"
      ],
      "ans": 3
+    },
+    {
+     "q": "Vuelves del W.C. a tu puesto. ¿Qué tienes que hacer antes de empezar?",
+     "opts": [
+      "Lavarte las manos con agua y jabón y secarlas bien",
+      "Ponerte guantes directamente",
+      "Nada, si no has tocado alimentos",
+      "Usar solo gel hidroalcohólico"
+     ],
+     "ans": 0
+    },
+    {
+     "q": "¿Con qué puedes venir a trabajar?",
+     "opts": [
+      "Con un reloj, si es pequeño",
+      "Con pendientes, si quedan tapados por la redecilla",
+      "Con un poco de perfume",
+      "Sin maquillaje, sin joyas y sin perfume (una joya de aviso médico, solo si lo avisas antes)"
+     ],
+     "ans": 3
+    },
+    {
+     "q": "Si tienes que toser o estornudar en tu puesto:",
+     "opts": [
+      "Usas el codo o un pañuelo de papel, te apartas del alimento y te lavas las manos",
+      "Te tapas con la mano y sigues trabajando",
+      "Te giras un poco y sigues",
+      "Sales de la sala sin avisar"
+     ],
+     "ans": 0
+    },
+    {
+     "q": "¿Cuál de estas cosas está prohibida en las instalaciones?",
+     "opts": [
+      "Traer o comer frutos de cáscara y cacahuetes",
+      "Lavarte las manos en los vestuarios",
+      "Avisar a tu superior de algo raro",
+      "Rellenar los registros en el momento"
+     ],
+     "ans": 0
+    },
+    {
+     "q": "Ves heces de ratón junto a una trampa. ¿Qué haces?",
+     "opts": [
+      "Mueves la trampa más cerca",
+      "Limpias y no dices nada",
+      "Avisas a tu responsable y no tocas la trampa",
+      "Esperas a ver si vuelve a pasar"
+     ],
+     "ans": 2
     }
    ]
   },
@@ -233,9 +266,39 @@ window.CURSO = {
       "En la taquilla superior, con la ropa limpia",
       "En la taquilla inferior, con los objetos personales",
       "En el puesto de trabajo",
-      "En ningún sitio de esos: la comida va a la nevera"
+      "En la nevera del comedor"
      ],
      "ans": 3
+    },
+    {
+     "q": "Vas a subir al comedor en tu descanso. ¿Qué haces?",
+     "opts": [
+      "Primero te pones la bata y después te quitas la balaclava",
+      "Subes con el uniforme tal cual, con la balaclava puesta",
+      "Te quitas el uniforme y subes con la ropa de calle sin bata",
+      "Te quitas la balaclava y subes sin bata"
+     ],
+     "ans": 0
+    },
+    {
+     "q": "¿Cómo se organiza la taquilla?",
+     "opts": [
+      "Arriba, la ropa de calle; abajo, la ropa de trabajo",
+      "Arriba, la ropa de trabajo limpia; abajo, la ropa de calle y los objetos personales",
+      "Todo junto, como mejor quepa",
+      "Arriba, la comida y el móvil; abajo, la ropa de trabajo"
+     ],
+     "ans": 1
+    },
+    {
+     "q": "Al acabar la semana, ¿dónde dejas la ropa de trabajo usada?",
+     "opts": [
+      "En la taquilla, con la ropa limpia",
+      "Te la llevas a casa para lavarla",
+      "En las jaulas del cuarto junto a la salida a la calle (planta inferior)",
+      "En cualquier papelera del vestuario"
+     ],
+     "ans": 2
     }
    ]
   },
@@ -247,7 +310,7 @@ window.CURSO = {
    "area": "",
    "questions": [
     {
-     "q": "¿Por dónde deben acceder las personas a las zonas high care?",
+     "q": "¿Por dónde se entra y se sale de las zonas high care?",
      "opts": [
       "Por los SAS de doble puerta",
       "Por los pasos sanitarios",
@@ -267,14 +330,14 @@ window.CURSO = {
      "ans": 0
     },
     {
-     "q": "En la zona de paso hacia high care, ¿qué es lo primero que se hace?",
+     "q": "¿Qué tienes que hacer para entrar en la zona high care?",
      "opts": [
-      "Ponerse la mascarilla",
-      "Ponerse la segunda bata desechable",
-      "Desinfectarse las manos y los zapatos",
-      "Ponerse los manguitos"
+      "Entrar directamente con el uniforme de fábrica",
+      "Desinfectarte manos y zapatos en el paso sanitario y ponerte la cofia encima de la balaclava, la mascarilla y la segunda bata desechable",
+      "Ponerte solo la mascarilla",
+      "Lavarte las manos en el vestuario y entrar por el SAS"
      ],
-     "ans": 2
+     "ans": 1
     },
     {
      "q": "Si ves a alguien dentro de high care sin las protecciones establecidas, ¿qué debes hacer?",
@@ -295,6 +358,26 @@ window.CURSO = {
       "Solo madera de palets"
      ],
      "ans": 1
+    },
+    {
+     "q": "¿Por qué el high care tiene barreras y una higiene reforzada?",
+     "opts": [
+      "Porque allí hace más frío",
+      "Porque lo exige el cliente solo en las auditorías",
+      "Porque el producto de esa zona no recibe después ningún tratamiento que elimine patógenos y se consume directamente",
+      "Porque es la zona de oficinas"
+     ],
+     "ans": 2
+    },
+    {
+     "q": "Llega un tanque de chocolate a high care. ¿Qué se hace antes de entrarlo?",
+     "opts": [
+      "Entra por el SAS y se desinfectan sus superficies y ruedas con ASEPCOL y papel",
+      "Se entra directamente por el paso sanitario",
+      "Se limpia solo con agua",
+      "Se entra sin limpiar si viene tapado"
+     ],
+     "ans": 0
     }
    ]
   },
@@ -496,8 +579,8 @@ window.CURSO = {
     {
      "q": "En la pesadora, ¿qué se hace con los envases rechazados?",
      "opts": [
-      "Se tiran",
-      "Se vuelven a pesar de uno en uno",
+      "Se tiran directamente",
+      "Se vuelven a pasar por si ha sido un error de la máquina; si se rechazan otra vez, se reprocesan",
       "Se envasan igualmente",
       "Se guardan sin revisar"
      ],
@@ -579,7 +662,7 @@ window.CURSO = {
    "title": "IT del puesto: chocolatero (IT-18)",
    "desc": "Fundición de coberturas, identificación, registro y traslado de tanques.",
    "file": "videos/it-chocolatero.mp4",
-  "doc": "docs/IT-18-chocolatero.pdf",
+   "doc": "docs/IT-18-chocolatero.pdf",
    "area": "Chocolatero",
    "questions": [
     {
@@ -619,7 +702,7 @@ window.CURSO = {
    "title": "IT del puesto: bañado (IT-19)",
    "desc": "Organización y control de las actividades de bañado.",
    "file": "videos/it-banado.mp4",
-  "doc": "docs/IT-19-banado.pdf",
+   "doc": "docs/IT-19-banado.pdf",
    "area": "Bañado",
    "questions": [
     {
@@ -659,7 +742,7 @@ window.CURSO = {
    "title": "IT del puesto: envasado (IT-20)",
    "desc": "Envasado y etiquetado del producto terminado.",
    "file": "videos/it-envasado.mp4",
-  "doc": "docs/IT-20-envasado.pdf",
+   "doc": "docs/IT-20-envasado.pdf",
    "area": "Envasado",
    "questions": [
     {
@@ -699,7 +782,7 @@ window.CURSO = {
    "title": "IT del puesto: almacén (IT-26)",
    "desc": "Almacenamiento en almacenes y cámaras: temperatura, trazabilidad y FEFO.",
    "file": "videos/it-almacen.mp4",
-  "doc": "docs/IT-26-almacen.pdf",
+   "doc": "docs/IT-26-almacen.pdf",
    "area": "Almacén",
    "questions": [
     {
@@ -734,5 +817,6 @@ window.CURSO = {
     }
    ]
   }
- ]
+ ],
+ "areaTodas": "Otros"
 };

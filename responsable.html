@@ -18,11 +18,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
-const {esc,fmt,MAXT,passPct,totals,analysis,workbook}=FX, $=s=>document.querySelector(s), app=$('#app');
+const {esc,fmt,MAXT,passPct,totals,analysis,workbook,attempts}=FX, $=s=>document.querySelector(s), app=$('#app');
 let tt=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
 const S={user:null,rows:[],tab:'results',q:'',open:null,del:null,loading:false,err:''};
 const sb=window.supabase&&window.SUPABASE_KEY&&!SUPABASE_KEY.startsWith('PEGAR')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const row=r=>({id:r.id,name:r.nombre,area:r.area,status:r.estado,pct:r.nota,score:r.aciertos,total:r.preguntas,passed:r.aprobado,done:r.terminado,mods:(r.datos||{}).mods||{},started:r.empezado,at:r.actualizado});
+const norm=M=>{Object.values(M||{}).forEach(m=>{if(m.hist&&m.hist.length){m.answers=m.hist[m.hist.length-1].answers;m.first=m.hist[0].answers}});return M};
+const row=r=>({id:r.id,name:r.nombre,area:r.area,status:r.estado,pct:r.nota,score:r.aciertos,total:r.preguntas,passed:r.aprobado,done:r.terminado,mods:norm((r.datos||{}).mods||{}),firma:(r.datos||{}).firma||'',firmado:(r.datos||{}).firmado||null,started:r.empezado,at:r.actualizado});
 const pill=s=>`<span class="pill ${s==='Aprobado'?'ok':s==='En curso'?'':'no'}" ${s==='En curso'?'style="background:var(--soft)"':''}>${esc(s)}</span>`;
 const bar=(v,c)=>`<div style="height:10px;border-radius:9px;background:var(--line);min-width:80px"><div style="height:100%;width:${v}%;border-radius:9px;background:${c}"></div></div>`;
 
@@ -34,8 +35,8 @@ function results(){
   const f=S.q.trim().toLowerCase(),rows=R.filter(r=>!f||(String(r.name||'')+' '+String(r.area||'')).toLowerCase().includes(f));
   return `<div class="stats"><div class="stat"><b>${n}</b><span>personas</span></div><div class="stat"><b>${ok}</b><span>han aprobado todo</span></div><div class="stat"><b>${going}</b><span>en curso</span></div><div class="stat"><b>${avg}%</b><span>nota media</span></div></div>
   <div class="row" style="margin:0 0 12px"><input type="text" id="sq" placeholder="Buscar por nombre o área" value="${esc(S.q)}" style="flex:1 1 200px"><button data-act="reload">Actualizar</button><button class="pri" data-act="xlsx" ${n?'':'disabled'}>Descargar Excel</button></div>
-  ${n?`<table class="stack"><thead><tr><th>Nombre</th><th>Área</th><th class="n">Nota</th><th class="n">Tests aprobados</th><th>Resultado</th><th>Última actividad</th><th></th></tr></thead><tbody>${rows.map(r=>{const t=totals(r.mods),M=Object.entries(r.mods);return `<tr><td>${esc(r.name)}</td><td>${esc(r.area||'')}</td><td class="n">${esc(r.pct)}%</td><td class="n">${t.passedTests}/${M.length}</td><td>${pill(r.status)}</td><td class="small">${esc(fmt(r.at))}</td><td style="white-space:nowrap"><button data-open="${esc(r.id)}">${S.open===r.id?'Ocultar':'Ver'}</button> <button data-del="${esc(r.id)}">${S.del===r.id?'Confirmar':'Borrar'}</button></td></tr>
-  ${S.open===r.id?`<tr><td colspan="7" style="background:var(--soft)">${M.map(([k,m])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><strong>${esc(k)}</strong> · ${m.pct}% · ${m.tries} ${m.tries===1?'intento':'intentos'} · <span class="pill ${m.passed?'ok':'no'}">${m.passed?'Aprobado':'No aprobado'}</span>${(m.answers||[]).filter(a=>!a.ok).map(a=>`<div class="small mut">✗ ${esc(a.q)} — respondió «${esc(a.given)}»</div>`).join('')}</div>`).join('')||'<span class="mut">Sin tests todavía</span>'}</td></tr>`:''}`}).join('')}</tbody></table>`
+  ${n?`<table class="stack"><thead><tr><th>Nombre</th><th>Área</th><th class="n">Nota</th><th class="n">Tests aprobados</th><th>Resultado</th><th>Firma</th><th>Última actividad</th><th></th></tr></thead><tbody>${rows.map(r=>{const t=totals(r.mods),M=Object.entries(r.mods);return `<tr><td>${esc(r.name)}</td><td>${esc(r.area||'')}</td><td class="n">${esc(r.pct)}%</td><td class="n">${t.passedTests}/${M.length}</td><td>${pill(r.status)}</td><td class="small">${r.firma?'✓ '+esc(new Date(r.firmado).toLocaleDateString('es-ES')):'<span class="mut">—</span>'}</td><td class="small">${esc(fmt(r.at))}</td><td style="white-space:nowrap"><button data-open="${esc(r.id)}">${S.open===r.id?'Ocultar':'Ver'}</button> <button data-del="${esc(r.id)}">${S.del===r.id?'Confirmar':'Borrar'}</button></td></tr>
+  ${S.open===r.id?`<tr><td colspan="8" style="background:var(--soft)">${r.firma?`<div class="row" style="margin:0 0 10px;align-items:center"><img src="${esc(r.firma)}" alt="Firma" style="height:70px;background:#fff;border:1px solid var(--line);border-radius:8px"><span class="small mut">Firmado el ${esc(fmt(r.firmado))}</span><span class="sp"></span><button data-cert="${esc(r.id)}">Certificado para imprimir</button></div>`:`<p class="small mut" style="margin:0 0 8px">Aún no ha firmado la formación.</p>`}${M.map(([k,m])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><strong>${esc(k)}</strong> · ${m.pct}% · ${m.tries} ${m.tries===1?'intento':'intentos'} · <span class="pill ${m.passed?'ok':'no'}">${m.passed?'Aprobado':'No aprobado'}</span>${(m.answers||[]).filter(a=>!a.ok).map(a=>`<div class="small mut">✗ ${esc(a.q)} — respondió «${esc(a.given)}»</div>`).join('')}</div>`).join('')||'<span class="mut">Sin tests todavía</span>'}</td></tr>`:''}`}).join('')}</tbody></table>`
   :`<p class="mut">Todavía nadie ha empezado la formación. Cuando alguien haga un test aparecerá aquí (pulsa «Actualizar»).</p>`}`;
 }
 function stats(){
@@ -60,20 +61,36 @@ async function load(){
   S.loading=false;if(error){toast('No se pudieron cargar los resultados');S.rows=[]}else S.rows=data.map(row);render();
 }
 function excel(){
-  const R=S.rows,day=ts=>ts?new Date(ts).toLocaleDateString('es-ES'):'';
-  const people=[['Nombre','Área','Estado','Nota global %','Aciertos','Preguntas','Tests aprobados','Tests hechos','Empezó','Última actividad']].concat(R.map(r=>{const t=totals(r.mods);return [r.name||'',r.area||'',r.status||'',+r.pct||0,+r.score||0,+r.total||0,t.passedTests,Object.keys(r.mods).length,day(r.started),fmt(r.at)]}));
-  const tests=[['Nombre','Área','Test','Nota %','Aciertos','Preguntas','Intentos','Resultado','Fecha']];
-  const ans=[['Nombre','Área','Test','Intento','Pregunta','Respuesta dada','Respuesta correcta','¿Acierto?']];
-  R.forEach(r=>Object.entries(r.mods).forEach(([mt,m])=>{
-    tests.push([r.name||'',r.area||'',mt,m.pct,m.score,m.total,m.tries,m.passed?'Aprobado':'No aprobado',fmt(m.at)]);
-    if(m.first&&m.tries>1)m.first.forEach(a=>ans.push([r.name||'',r.area||'',mt,'Primero',a.q,a.given,a.correct,a.ok?'Sí':'No']));
-    (m.answers||[]).forEach(a=>ans.push([r.name||'',r.area||'',mt,m.tries>1?'Último':'Primero',a.q,a.given,a.correct,a.ok?'Sí':'No']));
-  }));
-  const {qs,ts}=analysis(R);
-  const qrows=[['Pregunta','Test','Respuestas','Fallos','% fallos','Respuesta correcta','Respuesta errónea más elegida']].concat(qs.map(x=>[x.q,x.mod,x.n,x.wrong,x.rate,x.correct,x.top]));
-  const trows=[['Test','Personas','Nota media 1.er intento %','Aprueban a la primera %','Aprobados al final','Intentos medios']].concat(ts.map(t=>[t.title,t.n,t.avg,t.firstRate,t.passed,+t.avgTries]));
-  const blob=workbook([{name:'Personas',rows:people,widths:[28,14,13,13,10,10,15,12,12,20]},{name:'Tests',rows:tests,widths:[28,14,40,9,9,10,9,13,20]},{name:'Respuestas',rows:ans,widths:[28,14,34,9,60,40,40,10]},{name:'Preguntas más falladas',rows:qrows,widths:[60,34,11,9,9,40,40]},{name:'Temas',rows:trows,widths:[40,10,22,22,16,14]}]);
+  const R=S.rows,day=ts=>ts?new Date(ts).toLocaleDateString('es-ES'):'',C=window.CURSO||{modules:[]};
+  const T=C.modules.filter(m=>(m.questions||[]).length).map(m=>m.title);
+  R.forEach(r=>Object.keys(r.mods).forEach(k=>{if(!T.includes(k))T.push(k)}));
+  const head=['Nombre','Área','Inicio','Fin'];T.forEach(t=>head.push(t+' · Nota %',t+' · Intentos',t+' · Nota por intento'));head.push('Tests aprobados','Resultado','Firmada');
+  const res=[head].concat(R.map(r=>{
+    const line=[r.name||'',r.area||'',day(r.started),r.done?day(r.firmado||r.at):''];
+    T.forEach(t=>{const m=r.mods[t];if(!m){line.push('','','');return}
+      const closed=m.passed||m.tries>=MAXT,A=attempts(m);
+      line.push({v:+m.pct||0,s:m.passed?3:closed?2:0},+m.tries||0,A.map(a=>a.pct==null?'?':a.pct+' %').join(' → '))});
+    const t=totals(r.mods);line.push(t.passedTests+' de '+Object.keys(r.mods).length,r.status||'',r.firmado?'Sí, '+fmt(r.firmado):'No');return line}));
+  const ans=[['Nombre','Área','Formación','Intento','Fecha del intento','Nota del intento %','Resultado del intento','Nº pregunta','Pregunta','Respuesta dada','Respuesta correcta','Acierto (1/0)']];
+  R.forEach(r=>Object.entries(r.mods).forEach(([mt,m])=>attempts(m).forEach(a=>(a.answers||[]).forEach((x,i)=>ans.push([r.name||'',r.area||'',mt,+a.n||0,a.at?fmt(a.at):'',a.pct==null?'':+a.pct,a.pct==null?'':a.pct>=passPct()?'Aprobado':'Suspendido',i+1,x.q,x.given,x.correct,x.ok?1:0])))));
+  const blob=workbook([{name:'Resumen',rows:res,widths:[28,14,12,12].concat(T.flatMap(()=>[12,10,18])).concat([15,13,22])},{name:'Respuestas',rows:ans,widths:[28,14,34,9,20,12,14,11,60,40,40,12]}]);
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Formacion_Froozz_resultados_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+function cert(r){
+  const w=window.open('','_blank');if(!w)return toast('Permite las ventanas emergentes para ver el certificado');
+  const base=location.href.replace(/[^/]*$/,''),M=Object.entries(r.mods),t=totals(r.mods);
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Certificado de formación · ${esc(r.name)}</title><style>
+  body{font-family:'DM Sans',Arial,sans-serif;color:#3B2625;max-width:760px;margin:30px auto;padding:0 24px}h1{font-family:Georgia,serif;color:#E63A26;font-size:26px;margin:18px 0 4px}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:7px 6px;text-align:left}th{background:#FBF6F2}.n{text-align:right}
+  .sig{display:flex;gap:40px;margin-top:30px}.sig div{flex:1}.sig img{height:90px;display:block}.sig span{display:block;border-top:1px solid #3B2625;padding-top:6px;font-size:13px;margin-top:4px}
+  @media print{button{display:none}body{margin:0 auto}}</style></head><body>
+  <img src="${base}img/logo.png" alt="Froozz" style="height:46px"><h1>Registro de formación de bienvenida</h1>
+  <p><b>Nombre:</b> ${esc(r.name)}<br><b>Área:</b> ${esc(r.area||'')}<br><b>Inicio:</b> ${esc(fmt(r.started))}<br><b>Firmado:</b> ${esc(fmt(r.firmado))}<br><b>Resultado:</b> ${esc(r.status)} · nota global ${esc(r.pct)}% · ${t.passedTests}/${M.length} tests aprobados</p>
+  <p>${esc(window.CURSO?.declaracion||'Declaro que he realizado la formación de bienvenida de Froozz, que he visto todos sus contenidos y que he entendido las normas que se explican.')}</p>
+  <table><thead><tr><th>Formación</th><th class="n">Nota</th><th class="n">Intentos</th><th>Resultado</th></tr></thead><tbody>${M.map(([k,m])=>`<tr><td>${esc(k)}</td><td class="n">${m.pct}%</td><td class="n">${m.tries}</td><td>${m.passed?'Aprobado':'No aprobado'}</td></tr>`).join('')}</tbody></table>
+  <div class="sig"><div><img src="${esc(r.firma)}" alt="Firma"><span>Firma de la persona formada</span></div><div><div style="height:90px"></div><span>Firma de la responsable de formación</span></div></div>
+  <p style="margin-top:30px"><button onclick="print()">Imprimir o guardar en PDF</button></p></body></html>`);
+  w.document.close();
 }
 app.addEventListener('submit',async e=>{e.preventDefault();S.err='';const {data,error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
   if(error){S.err='Correo o contraseña incorrectos';return render()}S.user=data.user;load()});
@@ -82,6 +99,7 @@ app.addEventListener('click',async e=>{
   if(b.dataset.tab){S.tab=b.dataset.tab;return render()}
   if(b.dataset.open){S.open=S.open===b.dataset.open?null:b.dataset.open;return render()}
   if(b.dataset.del){if(S.del!==b.dataset.del){S.del=b.dataset.del;return render()}const id=S.del;S.del=null;const {error}=await sb.from('resultados').delete().eq('id',id);if(error)toast('No se pudo borrar');else{toast('Resultado borrado');load()}return}
+  if(b.dataset.cert){const r=S.rows.find(x=>x.id===b.dataset.cert);if(r)cert(r);return}
   if(a==='reload')load();
   if(a==='xlsx'){try{excel();toast('Descargando el Excel…')}catch(_){toast('No se pudo crear el Excel')}}
 });

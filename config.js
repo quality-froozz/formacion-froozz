@@ -238,7 +238,7 @@ window.CURSO = {
   "Chocolatero",
   "Bañado",
   "Envasado",
-  "Almacén",
+  "Almacén / Carretillero / Paletizador",
   "Limpieza",
   "Mantenimiento",
   "Otros"
@@ -946,7 +946,7 @@ window.CURSO = {
     "rev": "3",
     "fecha": "11/05/2026"
    },
-   "area": "Almacén",
+   "area": "Almacén / Carretillero / Paletizador",
    "noTodas": true,
    "dpt": "car",
    "questions": []
@@ -1031,7 +1031,7 @@ window.CURSO = {
    "title": "PRL: registro de información",
    "desc": "Registro de la información de Prevención de Riesgos Laborales de tu puesto. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
    "file": "docs/prl/almacen-informacion.pdf",
-   "area": "Almacén",
+   "area": "Almacén / Carretillero / Paletizador",
    "noTodas": true,
    "prl": "alm",
    "prlDoc": "info",
@@ -1043,7 +1043,7 @@ window.CURSO = {
    "title": "PRL: registro de entrega de EPIs",
    "desc": "Tus equipos de protección individual y tus compromisos de uso. Al firmar la formación, quedará firmado también este registro con tu nombre y DNI.",
    "file": "docs/prl/almacen-epis.pdf",
-   "area": "Almacén",
+   "area": "Almacén / Carretillero / Paletizador",
    "noTodas": true,
    "prl": "alm",
    "prlDoc": "epis",
@@ -1253,7 +1253,7 @@ window.CURSO = {
     "fecha": "27/11/2026"
    },
    "doc": "docs/IT-26-almacen.pdf",
-   "area": "Almacén",
+   "area": "Almacén / Carretillero / Paletizador",
    "questions": [
     {
      "q": "¿A qué temperatura deben estar las cámaras de congelación?",

@@ -24,7 +24,7 @@ let tt=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on
 const S={user:null,rows:[],tab:'results',q:'',open:null,del:null,loading:false,err:''};
 const sb=window.supabase&&window.SUPABASE_KEY&&!SUPABASE_KEY.startsWith('PEGAR')?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const norm=M=>{Object.values(M||{}).forEach(m=>{if(m.hist&&m.hist.length){m.answers=m.hist[m.hist.length-1].answers;m.first=m.hist[0].answers}});return M};
-const row=r=>({id:r.id,name:r.nombre,area:r.area,status:r.estado,pct:r.nota,score:r.aciertos,total:r.preguntas,passed:r.aprobado,done:r.terminado,mods:norm((r.datos||{}).mods||{}),firma:(r.datos||{}).firma||'',dni:(r.datos||{}).dni||'',soloPuesto:!!(r.datos||{}).soloPuesto,cambio:(r.datos||{}).cambio||null,prlFirma:((r.datos||{}).prl||{}).firma||'',prlFirmado:((r.datos||{}).prl||{}).firmado||null,refs:(r.datos||{}).refs||{},firmado:(r.datos||{}).firmado||null,started:r.empezado,at:r.actualizado});
+const row=r=>({id:r.id,name:r.nombre,area:r.area,status:r.estado,pct:r.nota,score:r.aciertos,total:r.preguntas,passed:r.aprobado,done:r.terminado,mods:norm((r.datos||{}).mods||{}),firma:(r.datos||{}).firma||'',dni:(r.datos||{}).dni||'',soloPuesto:!!(r.datos||{}).soloPuesto,cambio:(r.datos||{}).cambio||null,repasos:(r.datos||{}).repasos||[],plantilla:!!(r.datos||{}).plantilla,prlFirma:((r.datos||{}).prl||{}).firma||'',prlFirmado:((r.datos||{}).prl||{}).firmado||null,refs:(r.datos||{}).refs||{},firmado:(r.datos||{}).firmado||null,started:r.empezado,at:r.actualizado});
 const CM=t=>((window.CURSO||{}).modules||[]).find(m=>m.title===t);
 const docOf=(r,t)=>{const m=r.mods[t],h=m&&m.hist&&m.hist[m.hist.length-1];return (h&&h.ref)||(r.refs||{})[t]||refTxt((CM(t)||{}).ref)};
 const visible=()=>{const f=S.q.trim().toLowerCase();return S.rows.filter(r=>!f||(String(r.name||'')+' '+String(r.area||'')).toLowerCase().includes(f))};
@@ -47,6 +47,16 @@ async function prlPDF(r){
   }
   return new Blob([await out.save()],{type:'application/pdf'});
 }
+const form=r=>!r.plantilla||!!r.prlFirma;
+const repRows=()=>{const out=[];visible().forEach(r=>(r.repasos||[]).forEach(e=>out.push({r,e})));return out.sort((a,b)=>b.e.at-a.e.at)};
+const tipoRep=e=>e.tipo==='test'?'Test de repaso':e.tipo==='doc'?'Documento consultado':'Vídeo visto';
+function repasos(){
+  const L=repRows(),T=L.filter(x=>x.e.tipo==='test');
+  return `<div class="row" style="align-items:center"><input type="search" id="sq" placeholder="Buscar por nombre o área" value="${esc(S.q)}" style="max-width:320px"><span class="sp"></span><button data-act="reload">Actualizar</button></div>
+  <div class="stats"><div class="stat"><b>${L.length}</b><span>repasos</span></div><div class="stat"><b>${new Set(L.map(x=>x.r.id)).size}</b><span>personas que han repasado</span></div><div class="stat"><b>${T.length?Math.round(T.reduce((a,x)=>a+x.e.pct,0)/T.length):0}%</b><span>nota media de repaso</span></div></div>
+  <p class="mut small">Lo que hace cada persona después de terminar su formación. No cambia su nota ni su certificado. La descarga de Excel incluye esta pestaña.</p>
+  ${L.length?`<table><thead><tr><th>Fecha</th><th>Nombre</th><th>Área</th><th>Formación</th><th>Qué hizo</th><th>Nota</th></tr></thead><tbody>${L.map(({r,e})=>`<tr><td class="small">${esc(fmt(e.at))}</td><td>${esc(r.name)}${r.plantilla?'<br><span class="small mut">Plantilla (formación presencial)</span>':''}</td><td class="small">${esc(r.area||'')}</td><td>${esc(e.t)}</td><td class="small">${tipoRep(e)}</td><td>${e.tipo==='test'?`<span class="pill ${e.pct>=passPct()?'ok':'no'}">${e.pct}% (${e.s}/${e.n})</span>`:'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Todavía nadie ha repasado.</p>'}`;
+}
 const pill=s=>`<span class="pill ${s==='Aprobado'?'ok':s==='En curso'?'':'no'}" ${s==='En curso'?'style="background:var(--soft)"':''}>${esc(s)}</span>`;
 const bar=(v,c)=>`<div style="height:10px;border-radius:9px;background:var(--line);min-width:80px"><div style="height:100%;width:${v}%;border-radius:9px;background:${c}"></div></div>`;
 
@@ -54,16 +64,16 @@ function login(){return `<h2>Entrar</h2><p class="mut">Solo para la responsable 
   <form id="lf"><label for="em">Correo</label><input type="text" id="em" autocomplete="username" value="${esc(window.RESPONSABLE||'')}"><label for="pw">Contraseña</label><input type="password" id="pw" autocomplete="current-password" style="width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft)">
   <div class="row"><button class="pri" type="submit">Entrar</button><span class="mut small">${esc(S.err)}</span></div></form>`}
 function results(){
-  const R=S.rows,n=R.length,ok=R.filter(r=>r.status==='Aprobado').length,going=R.filter(r=>r.status==='En curso').length,avg=n?Math.round(R.reduce((a,r)=>a+(+r.pct||0),0)/n):0;
+  const R=S.rows.filter(form),n=R.length,ok=R.filter(r=>r.status==='Aprobado').length,going=R.filter(r=>r.status==='En curso').length,avg=n?Math.round(R.reduce((a,r)=>a+(+r.pct||0),0)/n):0;
   const f=S.q.trim().toLowerCase(),rows=R.filter(r=>!f||(String(r.name||'')+' '+String(r.area||'')).toLowerCase().includes(f));
   return `<div class="stats"><div class="stat"><b>${n}</b><span>personas</span></div><div class="stat"><b>${ok}</b><span>han aprobado todo</span></div><div class="stat"><b>${going}</b><span>en curso</span></div><div class="stat"><b>${avg}%</b><span>nota media</span></div><div class="stat"><b>${R.filter(r=>Object.values(r.mods).some(repetir)).length}</b><span>con formación a repetir</span></div></div>
   <div class="row" style="margin:0 0 12px"><input type="text" id="sq" placeholder="Buscar por nombre o área" value="${esc(S.q)}" style="flex:1 1 200px"><button data-act="reload">Actualizar</button><button data-act="certs" ${n?'':'disabled'} title="Abre a la vez los certificados de todas las personas que han firmado (o de las que hayas filtrado)">Descargar todos los certificados</button><button class="pri" data-act="xlsx" ${n?'':'disabled'}>Descargar Excel</button></div>
-  ${n?`<table class="stack"><thead><tr><th>Nombre</th><th>Área</th><th class="n">Nota</th><th class="n">Tests aprobados</th><th>Resultado</th><th>Firma</th><th>PRL</th><th>Última actividad</th><th></th></tr></thead><tbody>${rows.map(r=>{const t=totals(r.mods),M=Object.entries(r.mods);return `<tr><td>${esc(r.name)}${r.soloPuesto?'<br><span class="small mut">Cambio de puesto (antes: '+esc((r.cambio||{}).area||'')+')</span>':''}</td><td>${esc(r.area||'')}</td><td class="n">${esc(r.pct)}%</td><td class="n">${t.passedTests}/${M.length}</td><td>${pill(r.status)}</td><td class="small">${r.firma?'✓ '+esc(new Date(r.firmado).toLocaleDateString('es-ES')):'<span class="mut">—</span>'}</td><td class="small">${r.prlFirma?'✓ '+esc(day(r.prlFirmado)):prlFor(r.area)?'<span class="mut">—</span>':'<span class="mut">En persona</span>'}</td><td class="small">${esc(fmt(r.at))}</td><td style="white-space:nowrap"><button data-open="${esc(r.id)}">${S.open===r.id?'Ocultar':'Ver'}</button> <button data-cert="${esc(r.id)}" ${r.firma?'':'disabled title="Aún no ha firmado"'}>Certificado</button>${prlFor(r.area)?` <button data-prl="${esc(r.id)}" ${r.prlFirma?'':'disabled title="Aún no ha firmado la PRL"'}>PRL</button>`:''}${dptFor(r.area,window.CURSO)?` <button data-dpt="${esc(r.id)}" ${r.firma?'':'disabled title="Aún no ha firmado"'}>DPT</button>`:''} <button data-del="${esc(r.id)}">${S.del===r.id?'Confirmar':'Borrar'}</button></td></tr>
+  ${n?`<table class="stack"><thead><tr><th>Nombre</th><th>Área</th><th class="n">Nota</th><th class="n">Tests aprobados</th><th>Resultado</th><th>Firma</th><th>PRL</th><th>Última actividad</th><th></th></tr></thead><tbody>${rows.map(r=>{const t=totals(r.mods),M=Object.entries(r.mods);return `<tr><td>${esc(r.name)}${r.plantilla?'<br><span class="small mut">Plantilla (formación presencial)</span>':''}${r.soloPuesto?'<br><span class="small mut">Cambio de puesto (antes: '+esc((r.cambio||{}).area||'')+')</span>':''}</td><td>${esc(r.area||'')}</td><td class="n">${esc(r.pct)}%</td><td class="n">${t.passedTests}/${M.length}</td><td>${pill(r.status)}</td><td class="small">${r.firma?'✓ '+esc(new Date(r.firmado).toLocaleDateString('es-ES')):'<span class="mut">—</span>'}</td><td class="small">${r.prlFirma?'✓ '+esc(day(r.prlFirmado)):prlFor(r.area)?'<span class="mut">—</span>':'<span class="mut">En persona</span>'}</td><td class="small">${esc(fmt(r.at))}</td><td style="white-space:nowrap"><button data-open="${esc(r.id)}">${S.open===r.id?'Ocultar':'Ver'}</button> <button data-cert="${esc(r.id)}" ${r.firma?'':'disabled title="Aún no ha firmado"'}>Certificado</button>${prlFor(r.area)?` <button data-prl="${esc(r.id)}" ${r.prlFirma?'':'disabled title="Aún no ha firmado la PRL"'}>PRL</button>`:''}${dptFor(r.area,window.CURSO)?` <button data-dpt="${esc(r.id)}" ${r.firma?'':'disabled title="Aún no ha firmado"'}>DPT</button>`:''} <button data-del="${esc(r.id)}">${S.del===r.id?'Confirmar':'Borrar'}</button></td></tr>
   ${S.open===r.id?`<tr><td colspan="9" style="background:var(--soft)">${r.firma?`<div class="row" style="margin:0 0 10px;align-items:center"><img src="${esc(r.firma)}" alt="Firma" style="height:70px;background:#fff;border:1px solid var(--line);border-radius:8px"><span class="small mut">Firmado el ${esc(fmt(r.firmado))}</span><span class="sp"></span><button data-cert="${esc(r.id)}">Certificado para imprimir</button></div>`:`<p class="small mut" style="margin:0 0 8px">Aún no ha firmado la formación.</p>`}${M.map(([k,m])=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><strong>${esc(k)}</strong> · ${m.pct}% · ${m.tries} ${m.tries===1?'intento':'intentos'} · <span class="pill ${m.passed?'ok':'no'}">${m.passed?'Aprobado':'Pendiente'}</span>${repetir(m)?` <span class="pill" style="background:#FFF4E0;color:#6b3f00">Repetir antes del ${esc(day(repetir(m)))}</span>`:''}${(m.answers||[]).filter(a=>!a.ok).map(a=>`<div class="small mut">✗ ${esc(a.q)} — respondió «${esc(a.given)}»</div>`).join('')}</div>`).join('')||'<span class="mut">Sin tests todavía</span>'}</td></tr>`:''}`}).join('')}</tbody></table>`
   :`<p class="mut">Todavía nadie ha empezado la formación. Cuando alguien haga un test aparecerá aquí (pulsa «Actualizar»).</p>`}`;
 }
 function stats(){
-  const {qs,ts}=analysis(S.rows);
+  const {qs,ts}=analysis(S.rows.filter(r=>!r.plantilla));
   if(!ts.length)return `<p class="mut">Aún no hay respuestas. Cuando la gente haga los tests, aquí verás qué temas y qué preguntas fallan más.</p>`;
   return `<p class="mut small">Se cuenta el primer intento de cada persona en cada test, que es lo que mejor refleja si el vídeo se ha entendido.</p>
   <div class="sec"><h3>Temas más difíciles</h3></div>
@@ -76,7 +86,7 @@ function render(){
   $('#out').hidden=!S.user;
   if(!sb){app.innerHTML=`<h2>Falta configurar</h2><p class="mut">Hay que pegar la clave pública de Supabase en <code>config.js</code>.</p>`;return}
   if(!S.user){app.innerHTML=login();return}
-  app.innerHTML=`<div class="tabs">${[['results','Resultados'],['stats','Análisis']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('')}</div>${S.loading?'<p class="mut">Cargando resultados…</p>':S.tab==='results'?results():stats()}`;
+  app.innerHTML=`<div class="tabs">${[['results','Resultados'],['stats','Análisis'],['rep','Repasos']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('')}</div>${S.loading?'<p class="mut">Cargando resultados…</p>':S.tab==='results'?results():S.tab==='rep'?repasos():stats()}`;
 }
 async function load(){
   S.loading=true;render();
@@ -84,7 +94,7 @@ async function load(){
   S.loading=false;if(error){toast('No se pudieron cargar los resultados');S.rows=[]}else S.rows=data.map(row);render();
 }
 function excel(){
-  const R=S.rows,day=ts=>ts?new Date(ts).toLocaleDateString('es-ES'):'',C=window.CURSO||{modules:[]};
+  const R=S.rows.filter(form),RR=S.rows,day=ts=>ts?new Date(ts).toLocaleDateString('es-ES'):'',C=window.CURSO||{modules:[]};
   const T=C.modules.filter(m=>(m.questions||[]).length).map(m=>m.title);
   R.forEach(r=>Object.keys(r.mods).forEach(k=>{if(!T.includes(k))T.push(k)}));
   const head=['Nombre','DNI','Área','Tipo','Inicio','Fin'];T.forEach(t=>head.push(t+' · Documento',t+' · Nota %',t+' · Intentos',t+' · Nota por intento'));head.push('Tests aprobados','Resultado','Formaciones a repetir (1 mes)','Firmada','PRL firmada');
@@ -97,7 +107,9 @@ function excel(){
     const t=totals(r.mods);line.push(t.passedTests+' de '+Object.keys(r.mods).length,r.status||'',Object.entries(r.mods).filter(([k,m])=>repetir(m)).map(([k,m])=>k+' (antes del '+day(repetir(m))+')').join('; '),r.firmado?'Sí, '+fmt(r.firmado):'No',r.prlFirma?'Sí, '+fmt(r.prlFirmado):prlFor(r.area)?'No':'Se entrega en persona');return line}));
   const ans=[['Nombre','Área','Formación','Documento','Intento','Fecha del intento','Nota del intento %','Resultado del intento','Nº pregunta','Pregunta','Respuesta dada','Respuesta correcta','Acierto (1/0)']];
   R.forEach(r=>Object.entries(r.mods).forEach(([mt,m])=>attempts(m).forEach(a=>(a.answers||[]).forEach((x,i)=>ans.push([r.name||'',r.area||'',mt,a.ref||docOf(r,mt),+a.n||0,a.at?fmt(a.at):'',a.pct==null?'':+a.pct,a.pct==null?'':a.pct>=passPct()?'Aprobado':'Suspendido',i+1,x.q,x.given,x.correct,x.ok?1:0])))));
-  const blob=workbook([{name:'Resumen',rows:res,widths:[28,12,14,26,12,12].concat(T.flatMap(()=>[26,12,10,18])).concat([15,13,40,22,22])},{name:'Respuestas',rows:ans,widths:[28,14,34,30,9,20,12,14,11,60,40,40,12]}]);
+  const rep=[['Fecha','Nombre','DNI','Área','Origen','Formación','Documento','Qué hizo','Nota %','Aciertos','Preguntas','Preguntas falladas']];
+  RR.forEach(r=>(r.repasos||[]).forEach(e=>{const m=CM(e.t)||{},Q=m.questions||[];rep.push([fmt(e.at),r.name||'',r.dni||'',r.area||'',r.plantilla?'Plantilla (formación presencial)':'Formación online',e.t,e.ref||'',tipoRep(e),e.tipo==='test'?+e.pct:'',e.tipo==='test'?+e.s:'',e.tipo==='test'?+e.n:'',(e.fail||[]).map(i=>(i+1)+'. '+((Q[i]||{}).q||'')).join(' | ')])}));
+  const blob=workbook([{name:'Resumen',rows:res,widths:[28,12,14,26,12,12].concat(T.flatMap(()=>[26,12,10,18])).concat([15,13,40,22,22])},{name:'Respuestas',rows:ans,widths:[28,14,34,30,9,20,12,14,11,60,40,40,12]},{name:'Repasos',rows:rep,widths:[18,28,12,22,26,34,30,20,9,9,10,60]}]);
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Formacion_Froozz_resultados_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
 }
 function cert(rows){

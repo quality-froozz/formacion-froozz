@@ -1291,42 +1291,72 @@ window.CURSO = {
   {
    "kind": "video",
    "title": "IT del puesto: mantenimiento (PL-MAN)",
-   "desc": "Cómo registrar incidencias en FMINCI, gestionar las órdenes de trabajo, liberar los equipos y las buenas prácticas de mantenimiento.",
+   "desc": "El flujo de una reparación (de la incidencia a la verificación de Calidad) y las normas para no contaminar: lubricantes H1, repuestos autorizados, materiales prohibidos, soldaduras y limpieza tras intervenir.",
    "file": "videos/it-mantenimiento.mp4",
    "ref": {
     "codigo": "PL-MAN",
-    "rev": "5",
-    "fecha": "17/07/2026"
+    "rev": "6",
+    "fecha": "17/12/2026"
    },
    "area": "Mantenimiento",
    "questions": [
     {
-     "q": "Detectas una avería en una máquina. ¿Cómo la comunicas?",
+     "q": "Un operario detecta una avería en su máquina. ¿Qué es lo primero?",
      "opts": [
-      "Se lo dices de palabra a un compañero",
-      "Registrando una incidencia en FMINCI, desde el ordenador, el móvil o la tablet",
-      "Dejando una nota en la máquina",
-      "Esperando a la próxima revisión preventiva"
+      "Llamar a Mantenimiento por teléfono y no registrar nada",
+      "Registrar la incidencia en FMINCI, con foto y nivel de urgencia",
+      "Intentar repararla él mismo",
+      "Esperar al mantenimiento preventivo"
      ],
      "ans": 1
     },
     {
-     "q": "¿Qué está prohibido usar en reparaciones en zonas de producto?",
+     "q": "¿Qué lubricante se usa en un punto con posible contacto con el alimento?",
      "opts": [
-      "Bridas metal detectables",
-      "Acero inoxidable",
-      "Cinta adhesiva, cartón, alambre o madera",
-      "Repuestos autorizados por Calidad"
+      "Cualquiera, si se aplica poca cantidad",
+      "Un lubricante industrial H2",
+      "Solo lubricante de grado alimentario H1 autorizado",
+      "Aceite de cocina"
      ],
      "ans": 2
     },
     {
-     "q": "Tras una intervención, ¿cuándo puede volver a producir el equipo?",
+     "q": "¿Por qué solo pueden instalarse repuestos autorizados por Calidad?",
      "opts": [
-      "En cuanto el técnico termina la reparación",
-      "Cuando el técnico ha recogido y limpiado, y otra persona autorizada ha validado la OT in situ en FMINCI",
-      "Al día siguiente",
-      "Cuando lo decida el operario de la línea"
+      "Porque son más baratos",
+      "Porque pueden pasar sustancias al alimento (migración) y la declaración de conformidad garantiza que son aptos para un alimento graso y caliente como el chocolate",
+      "Porque lo exige el proveedor de la máquina",
+      "Da igual, si el repuesto es parecido sirve"
+     ],
+     "ans": 1
+    },
+    {
+     "q": "¿Cuál de estos materiales se puede usar en una reparación en zona de producto?",
+     "opts": [
+      "Cinta adhesiva o cartón",
+      "Madera",
+      "Acero inoxidable y bridas metal detectables",
+      "Alambre"
+     ],
+     "ans": 2
+    },
+    {
+     "q": "Hay que taladrar o soldar en una zona de producción. ¿Cómo se hace?",
+     "opts": [
+      "En cualquier momento, con cuidado",
+      "Solo con permiso de Calidad, fuera de producción o con la zona aislada, y al terminar se pule, se sella, se limpia y se inspecciona",
+      "Solo si lo hace una empresa externa",
+      "Durante la producción, tapando el producto con cartón"
+     ],
+     "ans": 1
+    },
+    {
+     "q": "Has reparado una máquina que toca el alimento. ¿Qué haces antes de que vuelva a producir?",
+     "opts": [
+      "Nada, ya funciona",
+      "Retirar herramientas y restos, limpiar y desinfectar, registrarlo en la OT y esperar a que Calidad la valide",
+      "Solo pasar un trapo seco",
+      "Avisar al operario de que ya puede arrancar"
      ],
      "ans": 1
     }
